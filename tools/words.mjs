@@ -18,7 +18,8 @@ import { NAME_COUNT, townName } from '../src/data/townNames.js';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), out = join(root, 'server/words.txt');
 const files = dir => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : p.endsWith('.js') ? [p] : []; });
 const words = new Set();
-const take = text => { for (const w of String(text).toLowerCase().match(/\p{L}+/gu) || []) words.add(w); };
+const take = text => { if (/googleusercontent\.com$/.test(text)) return;   // (the sign-in client ID in config.js is not something a town says)
+  for (const w of String(text).toLowerCase().match(/\p{L}+/gu) || []) words.add(w); };
 function walk(node) {
   if (!node || typeof node.type !== 'string') return;
   if (node.type === 'Literal' && typeof node.value === 'string') take(node.value);
