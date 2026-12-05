@@ -92,10 +92,10 @@ async function signIn() {
   return new Promise(resolve => {
     let got = null;
     const $b = openDialog('Sign in to share', () => resolve(got));
-    $b.append(el('p', '', `Sharing puts ${S.name} on the page of towns anyone can visit, so it needs to know which town is yours.`));
+    $b.append(el('p', '', 'Sign in once, so we know which town is yours.'));
     const $g = el('div', 'google');
-    const small = el('p', 'meta', "Your name and email address aren't kept or shown anywhere: only the town is. ");
-    const more = el('a', '', 'More about that.'); more.href = 'privacy.html'; more.target = '_blank'; more.rel = 'noopener';
+    const small = el('p', 'meta', "We don't keep your name or email. ");
+    const more = el('a', '', 'More about that'); more.href = 'privacy.html'; more.target = '_blank'; more.rel = 'noopener';
     small.append(more); $b.append($g, small);
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
@@ -116,7 +116,7 @@ async function signIn() {
 /** Towns from before names were chosen are all called Critterville: pick a proper one before going on the page. */
 async function nameFirst() {
   if (S.nameId !== null) return true;
-  const name = await pickName('First, a name for your town', 'Every town on the towns page has its own name. Pick one for yours (it keeps it from now on).');
+  const name = await pickName('Name your town first', "Shared towns need a name. Pick one and it's yours to keep.");
   if (name === null) return false;
   S.nameId = name; S.name = townName(name); S.townName = signText(name, S.silly); setTownName(S.townName); save();
   return true;
@@ -126,8 +126,8 @@ function mayorFirst() {
   if (S.critters.some(c => c.seed === S.mayor)) return Promise.resolve(true);
   return new Promise(resolve => {
     let done = false;
-    const $b = openDialog(`Who is the mayor of ${S.name}?`, () => resolve(done));
-    $b.append(el('p', 'lede', 'Every town on the towns page has a mayor, so people can tell them apart. Whoever you pick gets a sash to wear.'));
+    const $b = openDialog(`Who's the mayor of ${S.name}?`, () => resolve(done));
+    $b.append(el('p', 'lede', "Pick someone. They get a sash, and their face goes next to your town's name."));
     const grid = el('div', 'names');
     for (const c of S.critters.filter(o => !o.leaving)) {
       const b = el('button', 'who');
@@ -167,7 +167,7 @@ function showLink(url, heading, lede) {
       if (res.status === 401) forget();
       if (!res.ok) throw new Error(`the server said ${res.status}`);
       setShared(0);   // (and it won't put itself back)
-      openDialog('Taken down').append(el('p', '', `${S.name} is off the towns page, and its link no longer works. Your own town is just as it was.`));
+      openDialog('Taken down').append(el('p', '', `${S.name} isn't shared any more. Your town itself hasn't changed.`));
     } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
   });
   down.title = 'Removes it from the towns page'; foot.append(down);
@@ -187,20 +187,20 @@ async function share() {
   if (!await nameFirst() || !await mayorFirst()) return;
   let who = await signIn();
   if (!who) return;
-  openDialog('Sharing…').append(el('p', 'lede', `Sending ${S.name} to the towns page…`));
+  openDialog('Sharing…').append(el('p', 'lede', `Sharing ${S.name}…`));
   let res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   if (res.status === 401 && stored()) {   // the remembered sign-in has run out (or was signed out elsewhere): ask once more
     forget(); who = await signIn();
     if (!who) return;
-    openDialog('Sharing…').append(el('p', 'lede', `Sending ${S.name} to the towns page…`));
+    openDialog('Sharing…').append(el('p', 'lede', `Sharing ${S.name}…`));
     res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   }
   if (!res.ok) { closeDialog(); throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`); }
-  const { id, updated, was, day, critters } = await res.json();
+  const { id, updated, was, day } = await res.json();
   setShared(Date.now());
-  if (updated && was) showLink(linkTo(id), `${S.name} has been updated`, `The towns page now shows it as it is today: day ${day}, with ${critters} critters. Until just now it showed day ${was.day}, from ${ago(was.at)}. The link is the same as before, and it keeps itself up to date about once a day while the game is open.`);
-  else showLink(linkTo(id), `${S.name} is on the towns page`, 'Anyone can visit it from the towns button, or with this link. They see it as it is right now. From here on it keeps itself up to date about once a day while the game is open; press share again to do it sooner.');
-  log(updated ? `${S.name} has been updated on the towns page.` : `${S.name} is on the towns page.`);
+  if (updated && was) showLink(linkTo(id), `${S.name} is up to date`, `${was.day === day ? 'Visitors now see the town as it is right now.' : `Visitors now see day ${day}. (They were seeing day ${was.day}.)`} Same link as before.`);
+  else showLink(linkTo(id), `${S.name} is shared!`, 'Send this link to anyone and they can drop in. It updates by itself about once a day.');
+  log(updated ? `${S.name} is up to date on the towns page.` : `${S.name} is on the towns page.`);
 }
 
 /**
@@ -215,7 +215,7 @@ export async function autoShare() {
   if (S.visiting || S.nameId === null || !S.critters.some(c => c.seed === S.mayor)) return;   // (not while visiting; and it needs its name and a mayor still in town)
   try {
     const res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: `Session ${session}` }, body: await encodeTown(snapshot()) });
-    if (res.ok) { setShared(Date.now()); log(`${S.name} has been brought up to date on the towns page.`); }
+    if (res.ok) { setShared(Date.now()); log(`${S.name} is up to date on the towns page.`); }
     else setShared(Date.now() - DAILY + 3600e3);   // didn't take (signed out elsewhere, say): leave it an hour before trying again
   } catch (e) { /* offline: the next look will do */ }
 }

@@ -28,7 +28,6 @@ ad
 add
 adding
 addons
-address
 adeb
 admire
 adventure
@@ -76,8 +75,6 @@ annex
 another
 any
 anyone
-anywhere
-apart
 api
 apparently
 apple
@@ -94,7 +91,6 @@ appleville
 applewick
 arch
 are
-aren
 aria
 arm
 around
@@ -831,6 +827,7 @@ drizzleville
 drizzlewick
 drone
 droop
+drop
 dropped
 drops
 drum
@@ -1274,6 +1271,7 @@ harmmin
 harmony
 has
 hashchange
+hasn
 hat
 hatch
 hatched
@@ -1481,9 +1479,7 @@ just
 k
 kbps
 keep
-keeps
 keepy
-kept
 kettle
 kettlebrook
 kettlebury
@@ -2356,7 +2352,6 @@ purenature
 purple
 put
 putright
-puts
 putting
 pux
 puzu
@@ -2578,13 +2573,13 @@ see
 seed
 seedling
 seeds
+seeing
 seems
 seen
 seeoff
 sel
 seller
 send
-sending
 server
 session
 set
@@ -2616,8 +2611,6 @@ shoulder
 shout
 shouting
 show
-showed
-shown
 shows
 shrooms
 shuffle
@@ -3134,6 +3127,7 @@ untitled
 up
 update
 updated
+updates
 upside
 upstairs
 url
@@ -3164,6 +3158,7 @@ visibilitychange
 visit
 visiting
 visitor
+visitors
 voice
 vx
 vy
@@ -3330,7 +3325,6 @@ woooooooo
 word
 words
 workday
-works
 world
 wormy
 worried
