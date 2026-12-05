@@ -79,7 +79,7 @@ function visit(town) {
   try { ok = !!town && restore(town); } catch (e) { console.error(e); }
   if (!ok) { home(); log("That link's town couldn't be opened (it may have been taken down), so this is yours."); return; }
   S.visiting = true; showVisiting();
-  log(`You're visiting ${S.name === 'Critterville' ? "a friend's town" : S.name}, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
+  log(`You're visiting ${S.nameId === null ? "a friend's town" : S.name}, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
   requestAnimationFrame(frame);
 }
 // critterville.status() says what's being built and how far along the monument is.

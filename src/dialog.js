@@ -1,6 +1,6 @@
 // One small pop-up, used for anything that needs an answer: picking a town's
 // name, signing in, the list of towns to visit.
-import { someNames } from './data/townNames.js';
+import { someNameIds, townName } from './data/townNames.js';
 
 const $dialog = document.getElementById('dialog'), $title = document.getElementById('dialog-title'), $body = document.getElementById('dialog-body');
 let onClose = null;
@@ -29,7 +29,7 @@ if ($dialog) {
   addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
 }
 
-/** Ask for a town name: 25 to choose from (and 25 more, as often as you like). Resolves to the name, or null if they close it. */
+/** Ask for a town name: 25 to choose from (and 25 more, as often as you like). Resolves to the name's number (see data/townNames.js), or null if they close it. */
 export function pickName(title, lede) {
   return new Promise(resolve => {
     let chosen = null;
@@ -38,9 +38,9 @@ export function pickName(title, lede) {
     const grid = el('div', 'names'), more = el('button', '', 'show me 25 others');
     const deal = () => {
       grid.textContent = '';
-      for (const name of someNames(25)) {
-        const b = el('button', '', name);
-        b.addEventListener('click', () => { chosen = name; closeDialog(); });
+      for (const id of someNameIds(25)) {
+        const b = el('button', '', townName(id));
+        b.addEventListener('click', () => { chosen = id; closeDialog(); });
         grid.append(b);
       }
     };

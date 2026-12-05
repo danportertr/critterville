@@ -5,7 +5,7 @@ import { TAU, clamp, rand, irand, pick, hs, dist } from '../util.js';
 import { rebuildObs, freePoint, findSpot, inEllipse, inStream, streamPoint, placeBridge } from './geometry.js';
 import { newJournal } from '../journal.js';
 import { setTownName } from '../ui.js';
-import { someNames } from '../data/townNames.js';
+import { someNameIds, townName } from '../data/townNames.js';
 
 export function newHouse(progress) {
   const p = findSpot(96, 96, 84);
@@ -123,9 +123,10 @@ export function scatterDecor() {
   for (let i = 0; i < 4; i++) S.flies.push({ x: rand(S.W), y: rand(100, S.H), seed: irand(1e6), color: pick(PETALS), a: rand(TAU) });
 }
 
-export function newTown(name = someNames(1)[0]) {
+export function newTown(nameId = someNameIds(1)[0]) {
+  const name = townName(nameId);
   const { W, H } = S;
-  Object.assign(S, { critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], pond: null, stream: null, bridge: null, pool: null, swing: null, tank: null, event: null, nextEvent: 0, wind: 0, stones: [], rings: [], ducks: null, hammocks: [], visitor: null, puffs: [], shots: [], extraBalls: [], ballGames: [], games: [], stageDay: 0, lights: null, floaters: [], recent: null, cairns: [], monument: null, away: [], news: [], newsId: 0, mail: [], lostHat: null, picnic: null, rumour: null, theatre: null, songs: [], songId: 0, plays: [], band: null, name, townName: name, fixing: false });
+  Object.assign(S, { critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], pond: null, stream: null, bridge: null, pool: null, swing: null, tank: null, event: null, nextEvent: 0, wind: 0, stones: [], rings: [], ducks: null, hammocks: [], visitor: null, puffs: [], shots: [], extraBalls: [], ballGames: [], games: [], stageDay: 0, lights: null, floaters: [], recent: null, cairns: [], monument: null, away: [], news: [], newsId: 0, mail: [], lostHat: null, picnic: null, rumour: null, theatre: null, songs: [], songId: 0, plays: [], band: null, nameId, silly: null, name, townName: name, fixing: false });
   setTownName(name);
   S.journal = newJournal();
   S.clock = DAY_LEN * 0.08;

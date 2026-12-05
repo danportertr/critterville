@@ -19,8 +19,9 @@ function tokenFor(sub, { key = privateKey, aud = CLIENT, exp = Date.now() / 1000
   return `${head}.${createSign('RSA-SHA256').update(head).sign(key).toString('base64url')}`;
 }
 const pack = town => deflateRawSync(Buffer.from(JSON.stringify(town))).toString('base64url');
-const town = (name, critters = 7, clock = 3000) => pack({ v: 4, name, clock, critters: Array.from({ length: critters }, (_, i) => ({ name: `C${i}` })) });
+const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, ...(typeof nameId === 'number' ? { nameId } : nameId), clock, critters: Array.from({ length: critters }, (_, i) => ({ name: `C${i}` })) });
 
+const MOSSY = 10, PICKLE = 53 * 50 + 18;   // Mossy Hollow and Pickle Nook, by their numbers in the list
 const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
 const keys = createServer((req, res) => res.end(JSON.stringify({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] }))).listen(KEYS);
 const start = () => spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
@@ -36,21 +37,25 @@ function expect(what, got, want) {
 }
 try {
   const ann = tokenFor('ann'), bob = tokenFor('bob');
-  expect('sharing without signing in', (await post(town('Mossy Hollow'))).status, 401);
-  expect('a token signed by somebody else', (await post(town('Mossy Hollow'), tokenFor('ann', { key: stranger }))).status, 401);
-  expect('a token meant for another site', (await post(town('Mossy Hollow'), tokenFor('ann', { aud: 'other' }))).status, 401);
-  expect('a token that has run out', (await post(town('Mossy Hollow'), tokenFor('ann', { exp: Date.now() / 1000 - 3600 }))).status, 401);
-  expect('a made-up town name', (await post(town('Rude Wordville'), ann)).status, 400);
+  expect('sharing without signing in', (await post(town(MOSSY))).status, 401);
+  expect('a token signed by somebody else', (await post(town(MOSSY), tokenFor('ann', { key: stranger }))).status, 401);
+  expect('a token meant for another site', (await post(town(MOSSY), tokenFor('ann', { aud: 'other' }))).status, 401);
+  expect('a token that has run out', (await post(town(MOSSY), tokenFor('ann', { exp: Date.now() / 1000 - 3600 }))).status, 401);
+  expect('a made-up town name', (await post(town({ name: 'Rude Wordville', townName: 'Rude Wordville' }), ann)).status, 400);
+  expect('a made-up name alongside a real number', (await (await post(town({ nameId: PICKLE, name: 'Rude Wordville', townName: 'Rude Wordville' }), tokenFor('eve'))).json()).name, 'Pickle Nook');
+  await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokenFor('eve')}` } });
+  expect('a number off the end of the list', (await post(town(5000), ann)).status, 400);
+  expect('a number that is not whole', (await post(town(12.5), ann)).status, 400);
   expect('something that is not a town', (await post('hello_there_this_is_not_a_town', ann)).status, 400);
 
-  const first = await post(town('Mossy Hollow', 7, 3000), ann);
+  const first = await post(town(MOSSY, 7, 3000), ann);
   expect('sharing a town', first.status, 201);
   const { id, name } = await first.json();
   expect('the name that comes back', name, 'Mossy Hollow');
-  expect('visiting it', await (await fetch(`${api}/towns/${id}`)).text(), town('Mossy Hollow', 7, 3000));
-  const again = await (await post(town('Mossy Hollow', 9, 6100), ann)).json();
+  expect('visiting it', await (await fetch(`${api}/towns/${id}`)).text(), town(MOSSY, 7, 3000));
+  const again = await (await post(town(MOSSY, 9, 6100), ann)).json();
   expect('sharing again keeps the same link', again.id, id);
-  await post(town('Pickle Nook', 6, 900), bob);
+  await post(town(PICKLE, 6, 900), bob);
   const list = (await (await fetch(`${api}/towns`)).json()).towns;
   expect('the towns page', list.map(t => [t.name, t.day, t.critters]), [['Pickle Nook', 4, 6], ['Mossy Hollow', 21, 9]]);
   expect('the towns page says nothing about who', Object.keys(list[0]).sort(), ['at', 'critters', 'day', 'id', 'name']);

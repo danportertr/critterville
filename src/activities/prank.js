@@ -11,6 +11,7 @@ import { S, built, isNight } from '../state.js';
 import { DAY_LEN, HOUSE } from '../config.js';
 import { TAU, rand, irand, pick, hs } from '../util.js';
 import { log, setTownName } from '../ui.js';
+import { SILLY_COUNT, signText } from '../data/townNames.js';
 import { line, box, blob } from '../draw/primitives.js';
 import { puff } from '../puffs.js';
 import { wallTop, WILD } from '../draw/scenery.js';
@@ -24,7 +25,6 @@ export function isPrankster(c) {
   for (const o of S.critters) { const v = hs(o.seed, 12); if (v > top) { top = v; best = o; } }
   return best === c;
 }
-const SILLY_NAMES = ['Goofyville', 'Sillytown', 'Wobbleton', 'Bananaville', 'Stinkytown', 'Pranksville', 'Bottomsville', 'Critterville?', 'Not Critterville', 'Mooseville'];
 const LOUD = ['#ff4fa3', '#3fd6c4', '#b455ff', '#ffe23d', '#ff7a1a', '#55e06a'];
 const sign = () => ({ x: 74 / S.zoom + 24, y: 44 / S.zoom + 90 });   // standing just under the town's name in the corner, brush at the ready
 
@@ -84,9 +84,9 @@ const PRANKS = [
   { id: 'name', w: 1.8,
     can: () => S.townName === S.name,
     at: sign,
-    go() { S.townName = pick(SILLY_NAMES).replace('Critterville', S.name); S.nameAt = S.clock; setTownName(S.townName); return `changed the town's name to ${S.townName}`; },
+    go() { S.silly = irand(SILLY_COUNT); S.townName = signText(S.nameId, S.silly); S.nameAt = S.clock; setTownName(S.townName); return `changed the town's name to ${S.townName}`; },
     where: () => S.townName !== S.name ? sign() : null, when: () => S.nameAt,
-    undo() { S.townName = S.name; setTownName(S.name); return `put the town's name back to ${S.name}`; }, paint: true },
+    undo() { S.silly = null; S.townName = S.name; setTownName(S.name); return `put the town's name back to ${S.name}`; }, paint: true },
 ];
 function faced(a) {   // art with a face to draw on
   if (a.progress < 1 || a.moustache || a.dying !== undefined) return false;

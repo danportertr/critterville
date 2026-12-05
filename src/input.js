@@ -92,7 +92,7 @@ cv.addEventListener('pointermove', e => { const p = toWorld(e); cv.style.cursor 
 // question without picking leaves the town as it is.
 document.getElementById('reset').addEventListener('click', async () => {
   const name = await pickName('Start a new town?', 'The town you have now will be gone for good. Pick a name for the new one, or close this to keep things as they are.');
-  if (!name) return;
-  newTown(name); rebuildObs(); save(); refreshStats(); log(`A brand new meadow. It's going to be called ${name}.`);
+  if (name === null) return;
+  newTown(name); rebuildObs(); save(); refreshStats(); log(`A brand new meadow. It's going to be called ${S.name}.`);
   startDiary();
 });

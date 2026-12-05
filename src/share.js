@@ -13,7 +13,7 @@ import { S, dayNum } from './state.js';
 import { GOOGLE_CLIENT_ID } from './config.js';
 import { snapshot, hasSave, save } from './world/save.js';
 import { log, setTownName } from './ui.js';
-import { isTownName } from './data/townNames.js';
+import { townName, signText } from './data/townNames.js';
 import { el, openDialog, closeDialog, pickName } from './dialog.js';
 
 const ROUND = new Set(['x', 'y', 'tx', 'ty', 'rx', 'ry', 'bobx', 'boby']);
@@ -91,11 +91,10 @@ async function signIn() {
 // ---- sharing ----
 /** Towns from before names were chosen are all called Critterville: pick a proper one before going on the page. */
 async function nameFirst() {
-  if (isTownName(S.name)) return true;
+  if (S.nameId !== null) return true;
   const name = await pickName('First, a name for your town', 'Every town on the towns page has its own name. Pick one for yours (it keeps it from now on).');
-  if (!name) return false;
-  if (S.townName === S.name) { S.townName = name; setTownName(name); }   // (unless the prankster has been at the sign)
-  S.name = name; save();
+  if (name === null) return false;
+  S.nameId = name; S.name = townName(name); S.townName = signText(name, S.silly); setTownName(S.townName); save();
   return true;
 }
 /** Say where the town now is, with the link to copy or send. (A fresh click, so the browser allows it.) */
@@ -160,7 +159,7 @@ export function showVisiting() {
   if (!$visiting) return;
   $visiting.hidden = false;
   document.body.classList.add('visiting');
-  $visiting.querySelector('span').textContent = isTownName(S.name) ? S.name : "a friend's town";
+  $visiting.querySelector('span').textContent = S.nameId !== null ? S.name : "a friend's town";
   const $home = $visiting.querySelector('button');
   $home.textContent = hasSave() ? 'back to my town' : 'start my own town';
   $home.addEventListener('click', goHome);

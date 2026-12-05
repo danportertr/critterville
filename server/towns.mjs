@@ -23,7 +23,7 @@ import { inflateRawSync } from 'node:zlib';
 import { join } from 'node:path';
 
 // (on the server the name list sits next to this file; in the repo it's the game's own copy)
-const { isTownName } = await import('./townNames.mjs').catch(() => import('../src/data/townNames.js'));
+const { isNameId, townName } = await import('./townNames.mjs').catch(() => import('../src/data/townNames.js'));
 
 const PORT = +process.env.PORT || 8418;
 const ROOT = process.env.DATA_DIR || '/var/lib/critterville';
@@ -112,8 +112,8 @@ async function owner(req) {
 function describe(packed) {
   const d = JSON.parse(inflateRawSync(Buffer.from(packed, 'base64url'), { maxOutputLength: 4e6 }).toString('utf8'));
   if (!d || !Array.isArray(d.critters) || !d.critters.length || d.critters.length > 40 || !Number.isFinite(d.clock)) throw new Error('not a town');
-  if (!isTownName(d.name)) throw new Error('name');
-  return { name: d.name, day: Math.floor(d.clock / 300) + 1, critters: d.critters.length };
+  if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list: whatever text the town might carry is never looked at
+  return { name: townName(d.nameId), day: Math.floor(d.clock / 300) + 1, critters: d.critters.length };
 }
 
 async function handle(req, res) {

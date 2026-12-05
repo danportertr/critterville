@@ -5,13 +5,13 @@ import { pickName } from './dialog.js';
 import { showTowns } from './share.js';
 
 const $splash = document.getElementById('splash');
-/** Show the splash; `begin(name)` is called once they've picked a name for their town. */
+/** Show the splash; `begin(nameId)` is called once they've picked a name for their town. */
 export function showSplash(begin) {
   if (!$splash) return;
   $splash.hidden = false; document.body.classList.add('splash');
   document.getElementById('splash-new').addEventListener('click', async () => {
     const name = await pickName('What shall we call your town?', 'Pick a name. A handful of critters will wander into an empty meadow and start building.');
-    if (!name) return;
+    if (name === null) return;
     $splash.hidden = true; document.body.classList.remove('splash');
     begin(name);
   });

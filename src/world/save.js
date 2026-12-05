@@ -8,12 +8,13 @@ import { restore as restoreHammock } from '../activities/hammock.js';
 import { restoreVisitor } from '../events/cart.js';
 import { keep } from '../events/journeys.js';
 import { setTownName } from '../ui.js';
+import { isNameId, nameIdOf, townName, signText } from '../data/townNames.js';
 import { hydrate, makeSwing, makeBall, assignHomes, scatterDecor } from './town.js';
 
 /** Everything worth keeping about the town, as plain data. */
 export function snapshot() {
   return {
-      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, name: S.name, townName: S.townName, pranked: S.pranked, songs: S.songs, songId: S.songId, plays: S.plays, games: S.games,
+      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, nameId: S.nameId, silly: S.silly, pranked: S.pranked, songs: S.songs, songId: S.songId, plays: S.plays, games: S.games,
       lights: S.lights && { ...S.lights, strands: S.lights.strands.map(s => ({ ...s, busy: false })), globes: S.lights.globes.map(g => ({ ...g, busy: false })) },
       theatre: S.theatre && { kind: 'stage', x: S.theatre.x, y: S.theatre.y, seed: S.theatre.seed, progress: S.theatre.progress, phase: S.theatre.phase === 'show' ? 'ready' : S.theatre.phase, wait: 8 }, news: S.news, newsId: S.newsId, mail: S.mail, rumour: S.rumour,
       lostHat: S.lostHat && { ...S.lostHat, taken: null, held: false }, cairns: S.cairns, monument: S.monument, recent: S.recent, lastCart: S.lastCart,
@@ -66,7 +67,8 @@ export function restore(d) {
   S.flowers = d.flowers.map(mv); S.arts = (d.arts || []).map(mv);
   S.theatre = mv(d.theatre) || null;
   // (towns from before names were chosen are all Critterville)
-  S.name = d.name || 'Critterville'; S.townName = d.townName || S.name; setTownName(S.townName); S.pranked = d.pranked || null; S.fixing = false;
+  S.nameId = isNameId(d.nameId) ? d.nameId : nameIdOf(d.name); S.silly = Number.isInteger(d.silly) ? d.silly : null;   // numbers only: the names themselves are looked up
+  S.name = townName(S.nameId); S.townName = signText(S.nameId, S.silly); setTownName(S.townName); S.pranked = d.pranked || null; S.fixing = false;
   S.games = d.games || []; S.extraBalls = []; S.ballGames = [];
   S.lights = d.lights && d.lights.strands && d.lights.globes ? d.lights : null;   // (events/lights.js drops any whose tree or house has gone)
   S.plays = d.plays || [];
