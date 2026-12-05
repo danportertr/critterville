@@ -22,6 +22,7 @@ import { findSpot, freePoint, rebuildObs, inStream, inEllipse } from '../world/g
 import { goTo, setAct, say, tick } from '../sim/core.js';
 import { box, blob } from '../draw/primitives.js';
 import { nestAt, lanternAt, DOODLE_KINDS } from '../draw/meadow.js';
+import { harvested, maybePlantAcorn } from './chain.js';
 
 const VEG = ['pumpkin', 'turnip', 'radish', 'carrot'], SLOTS = [-30, -10, 10, 30].flatMap(dx => [-7, 9].map(dy => [dx, dy]));
 const face = (c, o) => { c.dir = o.x > c.x ? 1 : -1; };
@@ -117,7 +118,7 @@ export const hive = {
       update(c, dt) { tick(c, dt); },
       finish(c) {
         if (!S.hive) return;
-        S.hive.honey = 0; c.hopV = 90;
+        S.hive.honey = 0; c.hopV = 90; S.honeyJar = 3;   // a jar of it, for the crumpets
         say(c, rand() < 0.3 ? pick(['ow!', 'ouch! worth it']) : pick(['honey!', 'mmm', 'sticky']), 1.6);
         onceADay('honeyDay', () => note(`${c.name} collected honey from the hive.`), () => log(`${c.name} got some honey.`));
       },
@@ -166,8 +167,9 @@ export const veg = {
         if (i >= 0) S.veg.splice(i, 1);
         c.pulling = null; c.cleanup = null; c.hopV = 120; puff('dirt', v.x, v.y - 4);
         say(c, v.giant ? 'look at the size of it!' : `a ${v.kind}!`, 1.8);
-        if (v.giant) { note(`${c.name} grew an enormous pumpkin.`); news('an enormous pumpkin!', nearby(c)); }
-        else onceADay('vegDay', () => note(`${c.name} pulled up a ${v.kind} from the vegetable patch.`), () => log(`${c.name} pulled up a ${v.kind}.`));
+        if (v.giant) { note(`${c.name} grew an enormous pumpkin.`); news('an enormous pumpkin!', nearby(c)); return harvested(c, v); }
+        harvested(c, v);
+        onceADay('vegDay', () => note(`${c.name} pulled up a ${v.kind} from the vegetable patch.`), () => log(`${c.name} pulled up a ${v.kind}.`));
       },
       pose(c, p) { const k = Math.sin(p.now * 12); p.bob = -5 + k; p.rock = -0.08 + k * 0.03; p.hand(-1, -14, -8); p.hand(1, -9, -10); },
     },
@@ -217,6 +219,7 @@ export const acorns = {
         const i = S.acorns.indexOf(c.acorn);
         if (i >= 0) S.acorns.splice(i, 1);
         c.acorn = null; c.cleanup = null;
+        if (maybePlantAcorn(c)) { say(c, 'I know just the spot', 1.6); return true; }   // (off to plant it: still busy)
         say(c, pick(['an acorn', 'for my collection', 'a good one']), 1.4);
         if (rand() < 0.2) log(`${c.name} is collecting acorns.`);
       },

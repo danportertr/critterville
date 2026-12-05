@@ -78,7 +78,7 @@ const PRANKS = [
     can: () => S.ball && S.ball.roof == null && !S.ball.game && !S.ball.fly && !S.ball.held && S.houses.some(built),
     pick: () => pick(S.houses.filter(built)),
     at: h => ({ x: h.x - 50, y: h.y + 12 }),
-    go(h) { S.ball.roof = S.houses.indexOf(h); S.ball.roofAt = S.clock; S.ball.vx = S.ball.vy = 0; S.ball.x = h.x - 24; S.ball.y = h.y; return 'threw the ball up onto a roof'; },
+    go(h) { S.ball.roof = S.houses.indexOf(h); S.ball.roofAt = S.clock; S.ball.vx = S.ball.vy = 0; S.ball.x = h.x - 24; S.ball.y = h.y; return 'thrown the ball up onto a roof'; },
     where: () => S.ball && S.ball.roof != null ? S.houses[S.ball.roof] : null, when: () => S.ball.roofAt,
     undo() { const h = S.houses[S.ball.roof]; S.ball.roof = null; if (h) { S.ball.x = h.x - 60; S.ball.y = h.y + 16; S.ball.z = 60; S.ball.vx = -70; } return 'got the ball down off the roof'; } },   // (normally done with apples: see lobApples)
   { id: 'name', w: 1.8,

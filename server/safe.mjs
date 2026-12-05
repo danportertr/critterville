@@ -43,7 +43,7 @@ export function unsafeText(town, words) {
 
 // ---- is this a plausible town at all? ----
 // The parts a town is made of. Anything else at the top level, and it isn't one of ours.
-const PARTS = new Set(('v W H clock journal pond stream tank nextEvent away nameId silly mayor pranked songs songId well hive patch kettleDay teaHerb mill burrow veg brambles acorns nest doodles shrooms puddles ' +
+const PARTS = new Set(('v W H clock journal pond stream tank nextEvent away nameId silly mayor pranked songs songId well hive patch kettleDay teaHerb flour honeyJar larder soupDay jack mill burrow veg brambles acorns nest doodles shrooms puddles ' +
   'plays games lights theatre news newsId mail rumour lostHat cairns monument recent lastCart visitor hammocks stones rings ducks bridge pool fire swing houses trees flowers arts ball critters').split(' '));
 // The most there can sensibly be of each kind of thing (a real town has far fewer).
 const MOST = { critters: 14, away: 6, houses: 8, trees: 30, flowers: 160, arts: 40, songs: 12, games: 8, stones: 30, rings: 12, cairns: 12, hammocks: 6, veg: 12, brambles: 6, acorns: 12, doodles: 10, shrooms: 30, puddles: 10 };

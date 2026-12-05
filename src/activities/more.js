@@ -19,6 +19,7 @@ import { goTo, setAct, say, tick, isFree } from '../sim/core.js';
 import { line, blob } from '../draw/primitives.js';
 import { herbsAt, gateAt } from '../draw/meadow.js';
 import { herbPicked } from './tea.js';
+import { tonightsTreat } from './chain.js';
 
 const face = (c, o) => { c.dir = o.x > c.x ? 1 : -1; };
 const onceADay = (key, yes, no) => { if (S[key] !== dayNum()) { S[key] = dayNum(); yes(); } else if (no) no(); };
@@ -51,21 +52,21 @@ export const mill = {
   },
 };
 
-const TREATS = ['a crumpet', 'a muffin', 'a biscuit', 'some toffee'];
 export const toast = {
   id: 'toast',
-  weight: () => built(S.fire) && isEvening() ? 1.6 : 0,
+  weight: () => built(S.fire) && isEvening() && (!built(S.mill) || (S.flour || 0) >= 0.5) ? 1.6 : 0,   // (once there's a mill, no flour means nothing to toast)
   start(c) {
     const f = S.fire, side = c.x < f.x ? -1 : 1;
-    goTo(c, f.x + side * 40, f.y + 12, () => { face(c, f); c.treat = pick(TREATS); setAct(c, 'toasting', rand(5, 7)); });
+    goTo(c, f.x + side * 40, f.y + 12, () => { face(c, f); c.treat = tonightsTreat(c); if (!c.treat) return void say(c, 'no flour left', 1.6); setAct(c, 'toasting', rand(5, 7)); });
   },
   states: {
     toasting: {
       mood: 'smile',
       update(c, dt) { tick(c, dt); },
       finish(c) {
-        say(c, pick(['done!', 'golden', `${c.treat}!`, 'who wants one?']), 1.6); c.hopV = 60;
-        onceADay('toastDay', () => note(`${c.name} toasted ${c.treat} over the fire, and there was enough to go round.`));
+        const t = c.treat || { what: 'a crumpet' };
+        say(c, pick(['done!', 'golden', `${t.what}!`, 'who wants one?']), 1.6); c.hopV = 60;
+        onceADay('toastDay', () => note(t.real ? `${c.name} toasted ${t.what} over the fire, made with flour from the windmill${t.honey ? ' and spread with honey from the hive' : ''}.` : `${c.name} toasted ${t.what} over the fire, and there was enough to go round.`));
       },
       pose(c, p) { p.hand(p.d, p.d * 22, -22 + Math.sin(p.now * 2)); },
       over(c, p) { const [x, y] = p.HD; line([[x, y], [x + p.d * 20, y - 2]], c.seed + 60, 2, '#8a5a34', 0.2); blob(x + p.d * 22, y - 2, 4.5, 3.2, '#e9c27a', c.seed + 61, 7, 0.05, 0.2, 2); },

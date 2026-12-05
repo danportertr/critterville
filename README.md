@@ -33,6 +33,8 @@ The critters:
 - draw on the ground with chalk until the rain washes it off, and hang a lantern outside each house that lights at dusk
 - build a windmill once the town is well settled (its sails turn faster in a wind), toast crumpets and muffins over the fire, keep a pot of herbs by each door, put up garden gates at the end of the paths that wear in, and sew ribbons for their friends
 - share the meadow with a squirrel who is after the acorns and a rabbit who looks out of its burrow when nobody is near
+- use what they make: flour ground at the windmill becomes the crumpets toasted at the fire (with honey, if the hive's been robbed), the vegetables go into a pot of soup, an enormous pumpkin gets carved into a lantern, and now and then an acorn is planted and grows into an oak
+- go round at dusk lighting the lanterns, slide on the pond when it freezes on a frosty morning, carry lights and call to each other in the mist, and deal with the rabbit, who raids the vegetable patch until enough carrots have been left by its burrow to win it round
 - make themselves instruments (no two sound alike), make up tunes that become the town's songs (waltzes, jigs, marches, shuffles, rounds, lullabies, lopsided dances in five and seven, and more, each in its own scale and time), and play them in the evening, alone or together in parts, while the others listen and dance
 - gather at the campfire in the evening and go home to sleep at night, except for the one or two night owls, who set up a telescope, fish in the dark, follow fireflies, and sleep in
 

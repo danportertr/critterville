@@ -257,7 +257,7 @@ export function drawTree(t) {
   const lobes = LOBES.map((l, i) => blobPts(l[0], l[1], l[2], l[3], 9, sd + 2 + i, 0.06, 0.7));
   ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineWidth = LW * 2;
   for (const pts of lobes) { smooth(pts, true); ctx.fill(); ctx.stroke(); }
-  ctx.fillStyle = t.color;
+  ctx.fillStyle = t.oak ? '#86c24c' : t.color;
   for (const pts of lobes) { smooth(pts, true); ctx.fill(); }
   ctx.beginPath(); ctx.ellipse(0, -70, 20, 24, 0, 0, TAU); ctx.fill();
   for (const [i, [jx, jy]] of CURLS.entries()) {   // the outline hooks inwards a little at each join

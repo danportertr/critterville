@@ -8,6 +8,7 @@ above
 absorbs
 abstract
 accounts
+achoo
 acorn
 acornbrook
 acornbury
@@ -463,6 +464,7 @@ call
 callback
 called
 calling
+callt
 came
 campfire
 can
@@ -478,10 +480,12 @@ careful
 carp
 carried
 carrot
+carrots
 carrying
 cart
 cartx
 carved
+carving
 case
 cassiopeia
 cast
@@ -508,6 +512,7 @@ center
 cf
 cfa
 cfe
+chain
 chalk
 chalkboard
 challenge
@@ -659,6 +664,7 @@ crumpetdale
 crumpetfield
 crumpetford
 crumpethaven
+crumpets
 crumpetstead
 crumpetton
 crumpetville
@@ -869,6 +875,7 @@ dyed
 e
 eab
 each
+eaf
 eagle
 early
 earspot
@@ -887,6 +894,7 @@ edged
 ee
 eef
 eel
+ef
 efe
 eggs
 elder
@@ -1050,6 +1058,8 @@ flies
 flip
 floaters
 floating
+flour
+floury
 flow
 flower
 flowers
@@ -1061,6 +1071,7 @@ flying
 fm
 focus
 follow
+follows
 food
 foot
 for
@@ -1127,6 +1138,7 @@ gather
 gathered
 gave
 geometry
+get
 gets
 getting
 ghost
@@ -1195,6 +1207,8 @@ green
 greet
 grew
 grid
+grind
+grinding
 grinning
 ground
 grove
@@ -1348,6 +1362,7 @@ honeyday
 honeyfield
 honeyford
 honeyhaven
+honeyjar
 honeystead
 honeyton
 honeyville
@@ -1432,6 +1447,7 @@ ivystead
 ivyton
 ivyville
 ivywick
+jack
 jaw
 jazz
 jazzhop
@@ -1513,6 +1529,7 @@ knows
 ko
 l
 label
+lamps
 landed
 landing
 landscape
@@ -1525,10 +1542,12 @@ lanternfield
 lanternford
 lanternhaven
 lanterning
+lanterns
 lanternstead
 lanternton
 lanternville
 lanternwick
+larder
 large
 largemouth
 larva
@@ -1572,6 +1591,7 @@ life
 lift
 lifted
 light
+lighting
 lights
 like
 lilac
@@ -1845,6 +1865,7 @@ muffindale
 muffinfield
 muffinford
 muffinhaven
+muffins
 muffinstead
 muffinton
 muffinville
@@ -1916,6 +1937,7 @@ nextevent
 ni
 nia
 nib
+nibble
 nible
 nibo
 nice
@@ -1997,14 +2019,17 @@ nux
 nuzu
 nx
 ny
+oak
 obs
 occasion
 ocean
 oct
 of
 off
+offering
 often
 oh
+oi
 ok
 old
 olive
@@ -2197,6 +2222,8 @@ planet
 plank
 planks
 plant
+plantacorn
+plantacornstate
 planted
 plants
 play
@@ -2377,6 +2404,7 @@ reach
 reaches
 read
 ready
+real
 really
 recent
 record
@@ -2493,6 +2521,7 @@ sagewick
 said
 sails
 salmon
+salt
 salty
 same
 sand
@@ -2573,6 +2602,7 @@ sharing
 shell
 shh
 shoe
+shoo
 shook
 shooting
 shoots
@@ -2612,6 +2642,8 @@ skipping
 sky
 sleep
 sleepy
+slide
+sliding
 slot
 slow
 slowly
@@ -2678,6 +2710,7 @@ sorrelwick
 sorry
 sound
 soup
+soupday
 source
 sow
 sowed
@@ -2694,6 +2727,7 @@ splash
 splat
 splattered
 splonk
+spot
 spots
 spotted
 spotty
@@ -2760,6 +2794,7 @@ stickleback
 sticky
 still
 stinkytown
+stirring
 stolen
 stomp
 stomping
@@ -2840,6 +2875,7 @@ tall
 taller
 talu
 tambo
+tame
 tami
 tamo
 tank
@@ -2916,7 +2952,6 @@ thistleville
 thistlewick
 thousand
 three
-threw
 throat
 through
 thrown

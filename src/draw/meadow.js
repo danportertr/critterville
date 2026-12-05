@@ -162,7 +162,7 @@ export function drawSprig(s) {
 /** Where a house's lantern hangs: on a post by the front corner. */
 export const lanternAt = h => ({ x: h.x + (HOUSE.w / 2 + 12) * HOUSE.scale, y: h.y + 3 });
 export function drawLantern(h) {
-  const p = lanternAt(h), sd = h.seed + 300, lit = nightAmt() > 0.15 || (S.clock % 300) / 300 > 0.62;
+  const p = lanternAt(h), sd = h.seed + 300, lit = lanternLit(h);
   ctx.save(); ctx.translate(p.x, p.y);
   shade(6, 2.5);
   tube([[0, 0], [0, -34]], 3.6, WOOD, sd); line([[0, -34], [-8, -34]], sd + 1, 2.6);
@@ -171,8 +171,10 @@ export function drawLantern(h) {
   box([[-13, -31.5], [-3, -31.5], [-5, -34], [-11, -34]], '#555', sd + 4, 0.2, 1.4);
   ctx.restore();
 }
+/** Is this house's lantern alight? Somebody lights each one at dusk (activities/chain.js), and they burn till morning. */
+export const lanternLit = h => { const day = Math.floor(S.clock / 300) + 1, p = (S.clock % 300) / 300; return h.litDay === day ? p > 0.55 : h.litDay === day - 1 && p < 0.04; };
 /** The lanterns that are alight, for the glow at night. */
-export const litLanterns = () => S.houses.filter(h => h.lantern && h.progress >= 1).map(h => { const p = lanternAt(h); return { x: p.x - 8, y: p.y - 25 }; });
+export const litLanterns = () => S.houses.filter(h => h.lantern && h.progress >= 1 && lanternLit(h)).map(h => { const p = lanternAt(h); return { x: p.x - 8, y: p.y - 25 }; });
 
 // ---- the second lot: the windmill, a squirrel, a rabbit, herb pots, ribbons, paths and gates ----
 
@@ -278,4 +280,52 @@ export function drawPath(h) {
 export function drawRibbon(color, x, y, seed) {
   for (const s of [-1, 1]) box([[x, y], [x + s * 6, y - 3.5], [x + s * 6, y + 3.5]], color, seed + s, 0.3, 1.8);
   dot(x, y, 2.2); dot(x, y, 1.3, color);
+}
+
+// ---- the third lot: things that join the others up ----
+
+/** The rabbit out of its burrow, hopping about (activities/chain.js moves it). */
+export function drawRabbit(r) {
+  const sd = 88, hop = r.moving ? Math.abs(Math.sin(S.now * 11)) * 7 : 0;
+  ctx.save(); ctx.translate(r.x, r.y - hop); ctx.scale(r.dir, 1);
+  shade(9, 3);
+  blob(-6, -5, 3, 3, '#fff', sd, 6, 0.05, 0.2, 1.6);                       // tail
+  blob(0, -6, 8.5, 6.5, '#e9dccb', sd + 1, 9, 0.05, 0.3, 2);
+  for (const x of [4, 8]) blob(x, -19, 2, 6.5, '#e9dccb', sd + 2 + x, 7, 0.05, 0.2, 1.8);
+  blob(7, -11, 5.2, 4.8, '#e9dccb', sd + 5, 8, 0.05, 0.2, 2);
+  dot(8.6, -12, 0.9); dot(11.6, -10, 1, '#ff8fa8');
+  if (r.nibbling) { const k = Math.sin(S.now * 18) * 0.8; line([[11, -8 + k], [15, -6 + k]], sd + 6, 2.4, '#ff9a3c', 0.1); }
+  ctx.restore();
+}
+/** The soup pot, on the other side of the fire from the kettle, on the evenings there's soup. */
+export function drawSoupPot(lit) {
+  const f = S.fire, x = -34, sd = f.seed + 60;
+  ctx.save(); ctx.translate(f.x, f.y);
+  blob(x, 1, 10, 3.5, '#ddd', sd, 7, 0.1, 0.3, 2);
+  blob(x, -8, 10, 7.5, '#555', sd + 1, 9, 0.05, 0.3, 2.2);
+  blob(x, -14, 9, 2.8, '#ff9a3c', sd + 2, 8, 0.05, 0.2, 1.8);                  // the soup itself
+  line([[x - 10, -12], [x - 14, -15]], sd + 3, 2.2); line([[x + 10, -12], [x + 14, -15]], sd + 4, 2.2);
+  for (let i = 0; i < 2 && lit > 0.05; i++) { const t = (S.now * 0.45 + i * 0.5) % 1; ctx.globalAlpha = Math.sin(t * Math.PI) * 0.5; line([[x - 3 + i * 6, -17 - t * 15], [x - 1 + i * 6 + Math.sin(t * 6) * 3, -23 - t * 15]], sd + 5 + i, 2, '#9aa0ad', 0.3); }
+  ctx.globalAlpha = 1; ctx.restore();
+}
+/** The enormous pumpkin, carved: a face cut in it and a candle inside. */
+export function drawJack(j) {
+  const sd = j.seed, lit = nightAmt() > 0.15;
+  ctx.save(); ctx.translate(j.x, j.y);
+  shade(17, 4);
+  blob(0, -12, 17, 13, '#ff9a3c', sd, 10, 0.05, 0.3);
+  line([[0, -25], [2, -30]], sd + 1, 3, '#5fae3a', 0.2);
+  const glow = lit ? '#ffe66d' : '#7a3c10';
+  for (const x of [-6, 6]) box([[x - 3, -13], [x, -18], [x + 3, -13]], glow, sd + 2 + x, 0.2, 1.6);
+  box([[-8, -8], [-4, -6], [0, -8], [4, -6], [8, -8], [5, -3], [-5, -3]], glow, sd + 9, 0.2, 1.6);
+  ctx.restore();
+}
+/** Ice on the pond, on a frosty morning. `k` fades it in and out. */
+export function drawIce(k) {
+  const p = S.pond;
+  if (!p || k <= 0) return;
+  ctx.save(); ctx.globalAlpha = 0.85 * k;
+  smooth(blobPts(p.x, p.y, p.rx - 2, p.ry - 2, 14, p.seed, 0.08, 0.3), true); ctx.fillStyle = '#eaf6ff'; ctx.fill();
+  for (let i = 0; i < 5; i++) { const x = p.x + (hs(p.seed, 80 + i) - 0.5) * p.rx * 1.3, y = p.y + (hs(p.seed, 90 + i) - 0.5) * p.ry; line([[x - 9, y - 1], [x + 9, y + 1]], p.seed + 70 + i, 1.2, '#b9d9ef', 0.6); }   // the marks sliding leaves
+  ctx.restore();
 }

@@ -34,6 +34,7 @@ import { MEADOW } from './meadow.js';
 import { MORE } from './more.js';
 import { greet, hello } from '../guest.js';
 import { fillKettle, pourTea } from './tea.js';
+import { CHAIN } from './chain.js';
 import { craft, perform, audience as musicAudience } from './music.js';
 import { prankster, cleanUp } from './prank.js';
 import { ring, keepy, bat, dribble, balance, juggle } from './ballgames.js';
@@ -41,6 +42,6 @@ import { ring, keepy, bat, dribble, balance, juggle } from './ballgames.js';
 // The small meadow pastimes are many, so each is turned down a little: together they add colour to a day
 // without crowding out the building, the music and the plays.
 const quiet = a => ({ ...a, weight: c => a.weight(c) * 0.55 });
-[wander, rest, chat, dance, fish, garden, ...[forage, splash, ...MEADOW, ...MORE].map(quiet), greet, hello, fillKettle, pourTea, snack, fruit, ball, build, campfire, sleep, swing, swim, art, admire, repaint, tidy, tank, hammock, respond, topiary, cairn, stargaze, ringDance, shop, story, findHat, picnicking, investigate, telescope, playgoer, monumentWork, craft, perform, musicAudience, prankster, cleanUp, ring, keepy, bat, dribble, balance, juggle, hangLights].forEach(register);
+[wander, rest, chat, dance, fish, garden, ...[forage, splash, ...MEADOW, ...MORE].map(quiet), greet, hello, fillKettle, pourTea, ...CHAIN, snack, fruit, ball, build, campfire, sleep, swing, swim, art, admire, repaint, tidy, tank, hammock, respond, topiary, cairn, stargaze, ringDance, shop, story, findHat, picnicking, investigate, telescope, playgoer, monumentWork, craft, perform, musicAudience, prankster, cleanUp, ring, keepy, bat, dribble, balance, juggle, hangLights].forEach(register);
 
 nightHooks.life = c => isNightOwl(c) && nightLife(c);

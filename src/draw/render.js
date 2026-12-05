@@ -14,7 +14,8 @@ import { drawStageBack, drawStageFront } from './stage.js';
 import { drawPile } from './site.js';
 import { drawShroom, drawPuddle, drawKettle } from './wild.js';
 import { kettleFull } from '../activities/tea.js';
-import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns, drawMill, drawSquirrel, drawBurrow, drawHerbs, drawGate, drawPath } from './meadow.js';
+import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns, drawMill, drawSquirrel, drawBurrow, drawHerbs, drawGate, drawPath, drawRabbit, drawSoupPot, drawJack, drawIce } from './meadow.js';
+import { iceAmount } from '../activities/chain.js';
 import { drawStrand, drawGlobes, litPoints, drawLightsLit, anchorOf, rgb } from './lights.js';
 import { drawPuffs } from '../puffs.js';
 import { drawShots } from '../activities/prank.js';
@@ -82,7 +83,7 @@ export function render() {
   for (const t of S.tufts) sc.drawTuft(t);
   if (S.stream) sc.drawStream();
   if (S.bridge) sc.drawBridge();
-  if (S.pond) sc.drawPond();
+  if (S.pond) { sc.drawPond(); drawIce(iceAmount()); }
   if (S.pool) sc.drawPool();
   if (S.rumour) drawRumour(S.rumour);
   if (S.ducks) drawDucks();
@@ -101,6 +102,9 @@ export function render() {
   if (S.fire) items.push([S.fire.y, sc.drawFire, fireLit]);
   if (built(S.fire) && !S.pouring) items.push([S.fire.y + 1, drawKettle, kettleFull() ? fireLit : 0]);   // (no water, no steam; and it's not on its stone while somebody is taking it round)
   for (const m of S.shrooms) items.push([m.y, drawShroom, m]);
+  if (S.rabbit) items.push([S.rabbit.y, drawRabbit, S.rabbit]);
+  if (S.jack) items.push([S.jack.y, drawJack, S.jack]);
+  if (built(S.fire) && S.soupDay === Math.floor(S.clock / 300) + 1) items.push([S.fire.y + 1.2, drawSoupPot, fireLit]);
   if (S.mill) items.push([S.mill.y, drawMill, S.mill]);
   if (S.burrow) items.push([S.burrow.y, drawBurrow, S.burrow]);
   if (S.squirrel) items.push([S.squirrel.y, drawSquirrel, S.squirrel]);
@@ -160,6 +164,7 @@ export function render() {
     const bulbs = litPoints();   // string lights and globes
     for (const b of bulbs) glow(b.x, b.y, b.r * 5.5, rgb(b.c), 0.5 * n);
     for (const l of litLanterns()) glow(l.x, l.y, 46, '255,214,120', 0.55 * n);
+    if (S.jack) glow(S.jack.x, S.jack.y - 12, 44, '255,190,90', 0.6 * n);
     ctx.globalCompositeOperation = 'source-over';
     drawLightsLit(ctx, bulbs, n);
     for (const h of lit) {
