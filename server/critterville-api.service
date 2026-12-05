@@ -8,7 +8,7 @@ User=dan-claude
 Environment=PORT=8418 DATA_DIR=/var/lib/critterville
 # the site's Google client ID goes in this file, as GOOGLE_CLIENT_ID=...
 EnvironmentFile=-/etc/critterville-api.env
-ExecStart=/usr/bin/node /srv/critterville-api/towns.mjs
+ExecStart=/opt/node/bin/node --disable-warning=ExperimentalWarning /srv/critterville-api/towns.mjs
 Restart=always
 RestartSec=3
 MemoryMax=150M

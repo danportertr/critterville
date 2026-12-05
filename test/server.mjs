@@ -23,7 +23,8 @@ const town = (name, critters = 7, clock = 3000) => pack({ v: 4, name, clock, cri
 
 const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
 const keys = createServer((req, res) => res.end(JSON.stringify({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] }))).listen(KEYS);
-const server = spawn(process.execPath, ['server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
+const start = () => spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
+let server = start();
 await new Promise(r => server.stdout.once('data', r));
 
 const api = `http://127.0.0.1:${PORT}/api`;
@@ -56,6 +57,10 @@ try {
   expect('taking a town down', (await (await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${ann}` } })).json()).gone, true);
   expect('...and it is gone', (await fetch(`${api}/towns/${id}`)).status, 404);
   expect('...from the page too', (await (await fetch(`${api}/towns`)).json()).towns.length, 1);
+  // stop the server and start it again: is everything still there?
+  server.kill(); await new Promise(r => server.once('exit', r));
+  server = start(); await new Promise(r => server.stdout.once('data', r));
+  expect('still on the page after a restart', (await (await fetch(`${api}/towns`)).json()).towns.map(t => t.name), ['Pickle Nook']);
   expect('a path that tries to climb out', (await fetch(`${api}/towns/..%2F..%2Fetc`)).status, 404);
 } finally { server.kill(); keys.close(); rmSync(dir, { recursive: true, force: true }); }
 if (failed) process.exit(1);

@@ -45,14 +45,12 @@ const API = (typeof location.search === 'string' && new URLSearchParams(location
 const linkTo = id => `${onSite ? location.origin : SITE}/#t=${id}`;
 
 const inHash = name => typeof location.hash === 'string' && (new RegExp(`[#&]${name}=([\\w-]+)`).exec(location.hash) || [])[1];
-/** Did this page open from somebody's share link? (#t=... is a short one, #town=... carries the whole town.) */
-export const hasLink = () => !!(inHash('t') || inHash('town'));
+/** Did this page open from somebody's share link (critterville.town/#t=k3x9pq)? */
+export const hasLink = () => !!inHash('t');
 /** The town in the link, or null if it can't be read. */
 export async function readLink() {
   try {
-    const id = inHash('t');
-    if (!id) return await decodeTown(inHash('town'));
-    const res = await fetch(`${API}/towns/${id}`);
+    const res = await fetch(`${API}/towns/${inHash('t')}`);
     return res.ok ? await decodeTown((await res.text()).trim()) : null;
   } catch (e) { return null; }
 }
@@ -119,10 +117,7 @@ function showLink(url, heading, lede) {
   $b.append(row);
 }
 async function share() {
-  const packed = await encodeTown(snapshot());
-  if (!GOOGLE_CLIENT_ID) {   // sharing by sign-in isn't set up: the link carries the whole town instead
-    return showLink(`${location.origin}${location.pathname}#town=${packed}`, 'A link to your town', "Whoever opens this visits your town as it is right now. (It's a long one: the whole town is inside it.)");
-  }
+  if (!GOOGLE_CLIENT_ID) return log("Sharing isn't switched on yet.");
   if (!await nameFirst()) return;
   const who = await signIn();
   if (!who) return;

@@ -1,6 +1,7 @@
 // The only server-side part of Critterville: somewhere to keep shared towns,
-// so a share link can be short and there can be a page of towns to visit. No
-// database, no packages: each town is a file.
+// so a share link can be short and there can be a page of towns to visit.
+// They live in one SQLite database file (Node's built-in node:sqlite, so
+// there are still no packages to install; it needs Node 22.5 or newer).
 //
 //   POST /api/towns        Authorization: Bearer <Google ID token>
 //                          body: the packed town (text, as share.js makes it)
@@ -12,10 +13,11 @@
 // Sharing needs a Google sign-in so each person has one town on the page
 // (sharing again replaces it, and the link stays the same). Nothing about the
 // person is kept except a scrambled form of Google's ID for them: no name, no
-// email. A town is forgotten 90 days after it was last shared or visited.
+// email. Shared towns are kept until their owner takes them down.
 // Apache sits in front of this (see server/apache.conf) and passes /api/ on.
 import { createServer } from 'node:http';
-import { mkdir, readFile, writeFile, readdir, stat, unlink, utimes } from 'node:fs/promises';
+import { mkdirSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { randomInt, createHash, createPublicKey, verify } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -25,20 +27,40 @@ const { isTownName } = await import('./townNames.mjs').catch(() => import('../sr
 
 const PORT = +process.env.PORT || 8418;
 const ROOT = process.env.DATA_DIR || '/var/lib/critterville';
-const TOWNS = join(ROOT, 'towns'), LISTED = join(ROOT, 'listed');
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const CERTS_URL = process.env.GOOGLE_CERTS_URL || 'https://www.googleapis.com/oauth2/v3/certs';
 const MAX_BYTES = 200 * 1024;            // a packed town is 10-20 KB; this is plenty
-const MAX_TOWNS = 50000;                 // and then no more until some expire
-const KEEP_DAYS = 90;
+const MAX_TOWNS = 200000;                // about 3 GB of towns: time to think again before then
 const PER_HOUR = 30;                     // shares per address per hour
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';   // no l/1/i/o/0: these get read out and typed
 const ID = /^[a-z0-9]{6,12}$/, PACKED = /^[\w-]+$/;
 
-await mkdir(TOWNS, { recursive: true }); await mkdir(LISTED, { recursive: true });
-/** owner -> { id, name, day, critters, at }: the towns page, kept in memory and mirrored in LISTED. */
-const listed = new Map();
-for (const f of await readdir(LISTED)) { try { listed.set(f.replace(/\.json$/, ''), JSON.parse(await readFile(join(LISTED, f), 'utf8'))); } catch (e) { /* a broken entry: skip it */ } }
+mkdirSync(ROOT, { recursive: true });
+const db = new DatabaseSync(join(ROOT, 'towns.db'));
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS towns (
+    id        TEXT PRIMARY KEY,      -- the six letters in the link
+    owner     TEXT NOT NULL UNIQUE,  -- scrambled Google id: one town each
+    name      TEXT NOT NULL,
+    day       INTEGER NOT NULL,
+    critters  INTEGER NOT NULL,
+    packed    TEXT NOT NULL,         -- the town itself, as share.js packs it
+    shared_at INTEGER NOT NULL,      -- when it was last shared (ms)
+    visits    INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS towns_newest ON towns (shared_at DESC);
+`);
+const q = {
+  mine: db.prepare('SELECT id FROM towns WHERE owner = ?'),
+  count: db.prepare('SELECT COUNT(*) AS n FROM towns'),
+  add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
+  update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, packed = ?, shared_at = ? WHERE owner = ?'),
+  remove: db.prepare('DELETE FROM towns WHERE owner = ?'),
+  list: db.prepare('SELECT id, name, day, critters, shared_at AS at FROM towns ORDER BY shared_at DESC, rowid DESC LIMIT 200'),
+  get: db.prepare('SELECT packed FROM towns WHERE id = ?'),
+  visited: db.prepare('UPDATE towns SET visits = visits + 1 WHERE id = ?'),
+};
 const recent = new Map();                // address -> times of its recent shares
 
 const newId = () => Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -108,54 +130,41 @@ async function handle(req, res) {
     try { text = (await body(req)).trim(); } catch (e) { return send(res, 413, { error: 'That town is too big to share.' }); }
     try { if (!PACKED.test(text)) throw new Error('not packed'); about = describe(text); }
     catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : 'That does not look like a town.' }); }
-    const had = listed.get(who);
-    if (!had && listed.size >= MAX_TOWNS) return send(res, 507, { error: 'No room for more towns just now.' });
+    const had = q.mine.get(who), now = Date.now();
     let id = had && had.id;
-    if (id) await writeFile(join(TOWNS, id), text);                 // sharing again: same link, newer town
-    else for (let tries = 0; tries < 8 && !id; tries++) {
-      const tryId = newId();
-      try { await writeFile(join(TOWNS, tryId), text, { flag: 'wx' }); id = tryId; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    if (id) q.update.run(about.name, about.day, about.critters, text, now, who);   // sharing again: same link, newer town
+    else {
+      if (q.count.get().n >= MAX_TOWNS) return send(res, 507, { error: 'No room for more towns just now.' });
+      for (let tries = 0; tries < 8 && !id; tries++) {
+        const tryId = newId();
+        try { q.add.run(tryId, who, about.name, about.day, about.critters, text, now); id = tryId; }
+        catch (e) { if (!/UNIQUE/i.test(e.message) || q.mine.get(who)) throw e; }   // (those six letters are taken: try another six)
+      }
     }
     if (!id) return send(res, 500, { error: 'Could not find a free name.' });
-    const entry = { id, ...about, at: Date.now() };
-    listed.set(who, entry); await writeFile(join(LISTED, `${who}.json`), JSON.stringify(entry));
     return send(res, 201, { id, name: about.name });
   }
   if (req.method === 'DELETE' && path === '/api/towns/mine') {
     const who = await owner(req);
     if (!who) return send(res, 401, { error: 'Please sign in again.' });
-    const had = listed.get(who);
-    if (had) { listed.delete(who); await unlink(join(LISTED, `${who}.json`)).catch(() => {}); await unlink(join(TOWNS, had.id)).catch(() => {}); }
-    return send(res, 200, { gone: !!had });
+    return send(res, 200, { gone: q.remove.run(who).changes > 0 });
   }
   if (req.method === 'GET' && path === '/api/towns') {
-    const towns = [...listed.values()].sort((a, b) => b.at - a.at).slice(0, 200);
-    return send(res, 200, { towns });
+    return send(res, 200, { towns: q.list.all() });
   }
   const m = /^\/api\/towns\/([^/]+)$/.exec(path);
   if (req.method === 'GET' && m) {
     if (!ID.test(m[1])) return send(res, 404, { error: 'No such town.' });
-    const file = join(TOWNS, m[1]);
-    try {
-      const text = await readFile(file, 'utf8');
-      const now = new Date(); utimes(file, now, now).catch(() => {});   // visited today: keep it another 90 days
-      return send(res, 200, text, 'text/plain');
-    } catch (e) { return send(res, 404, { error: 'No such town (it may have been forgotten).' }); }
+    const town = q.get.get(m[1]);
+    if (!town) return send(res, 404, { error: 'No such town (it may have been taken down).' });
+    q.visited.run(m[1]);
+    return send(res, 200, town.packed, 'text/plain');
   }
-  if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, towns: listed.size, sharing: !!CLIENT_ID });
+  if (req.method === 'GET' && path === '/api/health') return send(res, 200, { ok: true, towns: q.count.get().n, sharing: !!CLIENT_ID });
   send(res, 404, { error: 'Nothing here.' });
 }
 
-/** Forget towns nobody has shared or visited for a long time. */
-async function sweep() {
-  const old = Date.now() - KEEP_DAYS * 864e5;
-  for (const name of await readdir(TOWNS)) { try { if ((await stat(join(TOWNS, name))).mtimeMs < old) await unlink(join(TOWNS, name)); } catch (e) { /* gone already */ } }
-  const left = new Set(await readdir(TOWNS));
-  for (const [who, entry] of listed) if (!left.has(entry.id)) { listed.delete(who); await unlink(join(LISTED, `${who}.json`)).catch(() => {}); }
-  for (const [addr, times] of recent) if (!times.some(t => Date.now() - t < 3600e3)) recent.delete(addr);
-}
-setInterval(() => sweep().catch(e => console.error(e)), 6 * 3600e3).unref();
-sweep().catch(e => console.error(e));
+setInterval(() => { for (const [addr, times] of recent) if (!times.some(t => Date.now() - t < 3600e3)) recent.delete(addr); }, 3600e3).unref();
 
 createServer((req, res) => { handle(req, res).catch(e => { console.error(e); if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); }); })
   .listen(PORT, '127.0.0.1', () => console.log(`Critterville towns on 127.0.0.1:${PORT}, kept in ${ROOT}; sharing is ${CLIENT_ID ? 'on' : 'off (no GOOGLE_CLIENT_ID)'}`));
