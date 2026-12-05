@@ -68,6 +68,7 @@ try {
   expect('visiting it', await (await fetch(`${api}/towns/${id}`)).text(), town(MOSSY, 7, 3000));
   const again = await (await post(town(MOSSY, 9, 6100), ann)).json();
   expect('sharing again keeps the same link', again.id, id);
+  expect('...and says it replaced the older copy', [again.updated, again.was && again.was.day, again.day, again.critters], [true, 11, 21, 9]);
   await post(town(PICKLE, 6, 900), bob);
   const list = (await (await fetch(`${api}/towns`)).json()).towns;
   expect('the towns page', list.map(t => [t.name, t.day, t.critters]), [['Pickle Nook', 4, 6], ['Mossy Hollow', 21, 9]]);

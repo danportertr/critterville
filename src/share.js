@@ -72,6 +72,10 @@ export async function readLink() {
 const SESSION_KEY = 'critterville-session';
 const stored = () => { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } };
 const forget = () => { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* nothing kept anyway */ } };
+// When this browser last sent its town to the towns page (0 if it never has, or the town has been taken down).
+const SHARED_KEY = 'critterville-shared';
+const lastShared = () => { try { return +localStorage.getItem(SHARED_KEY) || 0; } catch (e) { return 0; } };
+const setShared = t => { try { if (t) localStorage.setItem(SHARED_KEY, String(t)); else localStorage.removeItem(SHARED_KEY); } catch (e) { /* never mind */ } };
 function loadGoogle() {
   return new Promise((resolve, reject) => {
     if (window.google && window.google.accounts) return resolve();
@@ -162,6 +166,7 @@ function showLink(url, heading, lede) {
       const res = await fetch(`${API}/towns/mine`, { method: 'DELETE', headers: { Authorization: who } });
       if (res.status === 401) forget();
       if (!res.ok) throw new Error(`the server said ${res.status}`);
+      setShared(0);   // (and it won't put itself back)
       openDialog('Taken down').append(el('p', '', `${S.name} is off the towns page, and its link no longer works. Your own town is just as it was.`));
     } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
   });
@@ -182,15 +187,41 @@ async function share() {
   if (!await nameFirst() || !await mayorFirst()) return;
   let who = await signIn();
   if (!who) return;
+  openDialog('Sharing…').append(el('p', 'lede', `Sending ${S.name} to the towns page…`));
   let res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   if (res.status === 401 && stored()) {   // the remembered sign-in has run out (or was signed out elsewhere): ask once more
     forget(); who = await signIn();
     if (!who) return;
+    openDialog('Sharing…').append(el('p', 'lede', `Sending ${S.name} to the towns page…`));
     res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   }
-  if (!res.ok) throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`);
-  const { id } = await res.json();
-  showLink(linkTo(id), `${S.name} is on the towns page`, 'Anyone can visit it from the towns button, or with this link. They see it as it is right now; share again whenever you want to bring it up to date.');
+  if (!res.ok) { closeDialog(); throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`); }
+  const { id, updated, was, day, critters } = await res.json();
+  setShared(Date.now());
+  if (updated && was) showLink(linkTo(id), `${S.name} has been updated`, `The towns page now shows it as it is today: day ${day}, with ${critters} critters. Until just now it showed day ${was.day}, from ${ago(was.at)}. The link is the same as before, and it keeps itself up to date about once a day while the game is open.`);
+  else showLink(linkTo(id), `${S.name} is on the towns page`, 'Anyone can visit it from the towns button, or with this link. They see it as it is right now. From here on it keeps itself up to date about once a day while the game is open; press share again to do it sooner.');
+  log(updated ? `${S.name} has been updated on the towns page.` : `${S.name} is on the towns page.`);
+}
+
+/**
+ * Once a town has been shared, it keeps the towns page up to date by itself: about once a day, while the
+ * game is open and this browser is still signed in, it quietly sends the town again. Taking the town down
+ * or signing out stops it.
+ */
+const DAILY = 20 * 3600e3;
+export async function autoShare() {
+  const session = stored();
+  if (typeof session !== 'string' || !lastShared() || Date.now() - lastShared() < DAILY) return;
+  if (S.visiting || S.nameId === null || !S.critters.some(c => c.seed === S.mayor)) return;   // (not while visiting; and it needs its name and a mayor still in town)
+  try {
+    const res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: `Session ${session}` }, body: await encodeTown(snapshot()) });
+    if (res.ok) { setShared(Date.now()); log(`${S.name} has been brought up to date on the towns page.`); }
+    else setShared(Date.now() - DAILY + 3600e3);   // didn't take (signed out elsewhere, say): leave it an hour before trying again
+  } catch (e) { /* offline: the next look will do */ }
+}
+if (GOOGLE_CLIENT_ID && typeof CompressionStream === 'function' && typeof document.hidden === 'boolean') {
+  setTimeout(autoShare, 90 * 1000);
+  setInterval(autoShare, 15 * 60 * 1000);
 }
 
 // ---- the towns page ----

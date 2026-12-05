@@ -348,6 +348,7 @@ bonk
 bonkers
 bons
 book
+boolean
 boot
 bop
 boppa
@@ -396,7 +397,6 @@ breezywick
 bridge
 bright
 brightest
-bring
 brokenbeats
 brook
 brought
@@ -1435,6 +1435,7 @@ isn
 it
 items
 its
+itself
 ivy
 ivybrook
 ivybury
@@ -2583,6 +2584,7 @@ seeoff
 sel
 seller
 send
+sending
 server
 session
 set
@@ -2614,6 +2616,7 @@ shoulder
 shout
 shouting
 show
+showed
 shown
 shows
 shrooms
@@ -3130,6 +3133,7 @@ until
 untitled
 up
 update
+updated
 upside
 upstairs
 url
@@ -3201,7 +3205,6 @@ wander
 wandered
 wank
 wans
-want
 wants
 wap
 wappa

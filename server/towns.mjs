@@ -77,7 +77,7 @@ const q = {
   newSession: db.prepare('INSERT INTO sessions (hash, owner, expires) VALUES (?, ?, ?)'),
   endSession: db.prepare('DELETE FROM sessions WHERE hash = ?'),
   oldSessions: db.prepare('DELETE FROM sessions WHERE expires <= ?'),
-  mine: db.prepare('SELECT id FROM towns WHERE owner = ?'),
+  mine: db.prepare('SELECT id, day, shared_at AS at FROM towns WHERE owner = ?'),
   count: db.prepare('SELECT COUNT(*) AS n FROM towns'),
   add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, mayor, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
   update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, mayor = ?, packed = ?, shared_at = ? WHERE owner = ?'),
@@ -181,7 +181,8 @@ async function handle(req, res) {
       }
     }
     if (!id) return send(res, 500, { error: 'Could not find a free name.' });
-    return send(res, 201, { id, name: about.name });
+    // (say whether this replaced an older copy, and what that one was, so the game can tell the person it's been updated)
+    return send(res, 201, { id, name: about.name, day: about.day, critters: about.critters, updated: !!had, was: had ? { day: had.day, at: had.at } : null });
   }
   if (req.method === 'POST' && path === '/api/session') {   // swap a Google sign-in for a token of our own that lasts
     const addr = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
