@@ -141,7 +141,7 @@ export function updateMore(dt) {
   if (S.mill) S.mill.spin = (S.mill.spin + dt * (0.5 + Math.abs(S.wind || 0) * 5)) % TAU;
   const b = S.burrow;
   if (b) {   // the rabbit comes up when nobody is close, and goes down when somebody is
-    const near = S.critters.some(c => !c.hidden && dist(c, b) < 44), want = !near && !isNight() && S.clock > (b.hide || 0) && Math.sin(S.clock * 0.21 + b.seed) > 0.25 ? 1 : 0;
+    const near = S.critters.some(c => !c.hidden && dist(c, b) < 44), want = !near && !isNight() && S.clock > (b.hide || 0) && Math.sin(S.clock * 0.06 + b.seed) > 0.82 ? 1 : 0;   // (a look round every couple of minutes, for twenty seconds or so)
     b.up = clamp((b.up || 0) + (want ? dt * 1.5 : -dt * 5), 0, 1);
   }
   const q = S.squirrel;

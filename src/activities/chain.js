@@ -251,12 +251,13 @@ export function updateChain(dt) {
   }
   if ((slow -= dt) > 0) return;
   slow = 12;
-  if (b && !S.rabbit && !isNight() && !frosty()) {
+  if (b && !S.rabbit && !isNight() && !frosty() && S.clock > (b.nextOut || 0)) {   // (it has long quiet spells in between: see below)
     const start = { x: b.x, y: b.y - 2, dir: 1, moving: true, t: 0 };
     const veg = S.veg.find(v => v.age > v.ripe * 0.4 && !v.claimed && !S.critters.some(c => dist(c, v) < 110));
     const friend = (b.tame || 0) >= 3 && pick(S.critters.filter(c => !c.hidden && !c.leaving && dist(c, b) < 300));
-    if (friend && rand() < 0.3) S.rabbit = { ...start, phase: 'follow', who: friend, t: rand(25, 40) };
-    else if (veg && rand() < ((b.tame || 0) >= 3 ? 0.08 : 0.25)) S.rabbit = { ...start, phase: 'out', veg };
+    if (friend && rand() < 0.12) S.rabbit = { ...start, phase: 'follow', who: friend, t: rand(20, 32) };
+    else if (veg && rand() < ((b.tame || 0) >= 3 ? 0.04 : 0.12)) S.rabbit = { ...start, phase: 'out', veg };
+    if (S.rabbit) b.nextOut = S.clock + rand(0.5, 1.1) * 300;   // once it's been out, it stays in for half a day or more
   }
 }
 /** Is the pond frozen just now? (0..1, for drawing.) */
