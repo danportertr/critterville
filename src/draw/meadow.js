@@ -97,7 +97,7 @@ export function drawAcorn(a) {
 }
 
 /** Where the nest sits in its tree. */
-export const nestAt = n => { const t = S.trees[n.tree]; return t ? { x: t.x + 15 * t.size, y: t.y - 60 * t.size, t } : null; };
+export const nestAt = n => { const t = S.trees[n.tree]; return t ? { x: t.x + 19 * t.size, y: t.y - 93 * t.size, t } : null; };   // in the fork near the top, clear of where the apples hang
 /** The nest (drawn in front of its tree): twigs, then eggs, then hungry chicks, with a parent bird coming and going. */
 export function drawNest(n) {
   const at = nestAt(n);
