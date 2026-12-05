@@ -15,6 +15,8 @@ import { snapshot, hasSave, save } from './world/save.js';
 import { log, setTownName } from './ui.js';
 import { townName, signText } from './data/townNames.js';
 import { el, openDialog, closeDialog, pickName } from './dialog.js';
+import { portrait } from './draw/portrait.js';
+import { note } from './journal.js';
 
 const ROUND = new Set(['x', 'y', 'tx', 'ty', 'rx', 'ry', 'bobx', 'boby']);
 /** A snapshot with the bulky bits taken out (photographs, the older diary pages, needless decimal places), so the link is as short as it can be. */
@@ -99,6 +101,23 @@ async function nameFirst() {
   S.nameId = name; S.name = townName(name); S.townName = signText(name, S.silly); setTownName(S.townName); save();
   return true;
 }
+/** Every shared town has a mayor: one of its critters, chosen the first time it's shared (and again if the mayor moves away). */
+function mayorFirst() {
+  if (S.critters.some(c => c.seed === S.mayor)) return Promise.resolve(true);
+  return new Promise(resolve => {
+    let done = false;
+    const $b = openDialog(`Who is the mayor of ${S.name}?`, () => resolve(done));
+    $b.append(el('p', 'lede', 'Every town on the towns page has a mayor, so people can tell them apart. Whoever you pick gets a sash to wear.'));
+    const grid = el('div', 'names');
+    for (const c of S.critters.filter(o => !o.leaving)) {
+      const b = el('button', 'who');
+      b.append(portrait(c), el('span', '', c.name));
+      b.addEventListener('click', () => { S.mayor = c.seed; done = true; c.hopV = 170; note(`${c.name} is the new mayor of ${S.name}.`); save(); closeDialog(); });
+      grid.append(b);
+    }
+    $b.append(grid);
+  });
+}
 /** Say where the town now is, with the link to copy or send. (A fresh click, so the browser allows it.) */
 function showLink(url, heading, lede) {
   const again = () => showLink(url, heading, lede);
@@ -135,7 +154,7 @@ function showLink(url, heading, lede) {
 }
 async function share() {
   if (!GOOGLE_CLIENT_ID) return log("Sharing isn't switched on yet.");
-  if (!await nameFirst()) return;
+  if (!await nameFirst() || !await mayorFirst()) return;
   const who = await signIn();
   if (!who) return;
   const res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: `Bearer ${who}` }, body: await encodeTown(snapshot()) });
@@ -160,7 +179,8 @@ export async function showTowns() {
   $lede.textContent = towns.length ? 'Towns other people have shared. Visiting one never changes it, or yours.' : 'Nobody has shared a town yet. Yours could be the first: press share.';
   for (const t of towns) {
     const row = el('div', 'town'), text = el('div'), go = el('button', '', 'visit');
-    text.append(el('h4', '', t.name), el('p', '', `Day ${t.day} · ${t.critters} critters · shared ${ago(t.at)}`));
+    if (t.mayor) row.append(portrait(t.mayor, 50, 54));
+    text.append(el('h4', '', t.name), el('p', '', `${t.mayor ? `Mayor ${t.mayor.name} · ` : ''}day ${t.day} · ${t.critters} critters · shared ${ago(t.at)}`));
     go.addEventListener('click', () => { location.hash = `t=${t.id}`; });   // (the hashchange below starts the visit)
     row.append(text, go); $b.append(row);
   }

@@ -14,7 +14,7 @@ import { hydrate, makeSwing, makeBall, assignHomes, scatterDecor } from './town.
 /** Everything worth keeping about the town, as plain data. */
 export function snapshot() {
   return {
-      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, nameId: S.nameId, silly: S.silly, pranked: S.pranked, songs: S.songs, songId: S.songId, shrooms: S.shrooms.filter(m => m.dying === undefined).map(m => ({ ...m, claimed: false })), puddles: S.puddles, plays: S.plays, games: S.games,
+      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, nameId: S.nameId, silly: S.silly, mayor: S.mayor, pranked: S.pranked, songs: S.songs, songId: S.songId, shrooms: S.shrooms.filter(m => m.dying === undefined).map(m => ({ ...m, claimed: false })), puddles: S.puddles, plays: S.plays, games: S.games,
       lights: S.lights && { ...S.lights, strands: S.lights.strands.map(s => ({ ...s, busy: false })), globes: S.lights.globes.map(g => ({ ...g, busy: false })) },
       theatre: S.theatre && { kind: 'stage', x: S.theatre.x, y: S.theatre.y, seed: S.theatre.seed, progress: S.theatre.progress, phase: S.theatre.phase === 'show' ? 'ready' : S.theatre.phase, wait: 8 }, news: S.news, newsId: S.newsId, mail: S.mail, rumour: S.rumour,
       lostHat: S.lostHat && { ...S.lostHat, taken: null, held: false }, cairns: S.cairns, monument: S.monument, recent: S.recent, lastCart: S.lastCart,
@@ -85,6 +85,7 @@ export function restore(d) {
   S.ball = mv(d.ball) ? Object.assign(makeBall(d.ball.x, d.ball.y), { roof: d.ball.roof == null ? null : d.ball.roof, roofAt: d.ball.roofAt }) : null;
   S.critters = d.critters.map(c => hydrate(mv(c)));
   for (const c of S.critters) { c.x = clamp(c.x, 20, S.W - 20); c.y = clamp(c.y, 90, S.H - 10); }
+  S.mayor = S.critters.some(c => c.seed === d.mayor) || S.away.some(a => a.who && a.who.seed === d.mayor) ? d.mayor : null;
   rebuildObs(); assignHomes(); scatterDecor();
   return true;
 }

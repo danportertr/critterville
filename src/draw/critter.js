@@ -97,6 +97,11 @@ export function drawCritter(c) {
   dot(HL[0], HL[1], 4.6, c.body); dot(HR[0], HR[1], 4.6, c.body);
   polyPath(torso); ctx.fillStyle = c.body; ctx.fill();
 
+  if (S.mayor === c.seed && !c.costume) {   // the mayor's sash, and the medal on it
+    const sash = [[-11, -38 - bob], [11, -14 - bob]];
+    line(sash, sd + 90, 7.5, INK, 0.3); line(sash, sd + 90, 4.6, '#ffd23f', 0.3);
+    dot(4, -22 - bob, 3.6); dot(4, -22 - bob, 2.3, '#fff3b0');
+  }
   if (st.props) st.props(c, p);
   if (c.stageProp) stageProp(c.stageProp, p.HD[0], p.HD[1], d, sd + 75);
   if (c.luggage === 'case') {            // a suitcase in the left hand

@@ -8,6 +8,7 @@ export const S = {
   critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], tufts: [], flies: [],
   pond: null, stream: null,        // nature: a town has a pond, a stream, or both
   bridge: null,                    // over the stream, once the critters build one
+  mayor: null,                     // the seed of the critter who is mayor (chosen when the town is first shared)
   nameId: null, silly: null,       // the town's name, as its number in data/townNames.js, and the silly name on the sign if the prankster has been at it
   name: 'Critterville',            // ...and those two looked up: the real name,
   townName: 'Critterville',        // and what the corner says

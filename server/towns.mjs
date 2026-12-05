@@ -55,13 +55,14 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS towns_newest ON towns (shared_at DESC);
 `);
+try { db.exec('ALTER TABLE towns ADD COLUMN mayor TEXT'); } catch (e) { /* it's already there */ }   // (added after the first towns were shared)
 const q = {
   mine: db.prepare('SELECT id FROM towns WHERE owner = ?'),
   count: db.prepare('SELECT COUNT(*) AS n FROM towns'),
-  add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
-  update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, packed = ?, shared_at = ? WHERE owner = ?'),
+  add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, mayor, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
+  update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, mayor = ?, packed = ?, shared_at = ? WHERE owner = ?'),
   remove: db.prepare('DELETE FROM towns WHERE owner = ?'),
-  list: db.prepare('SELECT id, name, day, critters, shared_at AS at FROM towns ORDER BY shared_at DESC, rowid DESC LIMIT 200'),
+  list: db.prepare('SELECT id, name, day, critters, mayor, shared_at AS at FROM towns ORDER BY shared_at DESC, rowid DESC LIMIT 200'),
   get: db.prepare('SELECT packed FROM towns WHERE id = ?'),
   visited: db.prepare('UPDATE towns SET visits = visits + 1 WHERE id = ?'),
 };
@@ -119,7 +120,10 @@ function describe(packed) {
   if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list, never text
   const odd = unsafeText(d, WORDS);                     // and everything written in it has to be the game's own words
   if (odd) { console.log(`turned a town away: it has ${odd}`); throw new Error('text'); }
-  return { name: townName(d.nameId), day: Math.floor(d.clock / 300) + 1, critters: d.critters.length };
+  // the mayor: one of the town's own critters, picked out by its number
+  const who = d.critters.find(c => c && Number.isInteger(c.seed) && c.seed === d.mayor), hex = /^#[0-9a-f]{6}$/i;
+  const mayor = who && typeof who.name === 'string' && hex.test(who.head) && hex.test(who.body) ? { name: who.name, seed: who.seed, head: who.head, body: who.body } : null;
+  return { mayor: mayor && JSON.stringify(mayor), name: townName(d.nameId), day: Math.floor(d.clock / 300) + 1, critters: d.critters.length };
 }
 
 async function handle(req, res) {
@@ -138,12 +142,12 @@ async function handle(req, res) {
     catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : e.message === 'text' ? 'That town has writing in it that the game did not write.' : 'That does not look like a town.' }); }
     const had = q.mine.get(who), now = Date.now();
     let id = had && had.id;
-    if (id) q.update.run(about.name, about.day, about.critters, text, now, who);   // sharing again: same link, newer town
+    if (id) q.update.run(about.name, about.day, about.critters, about.mayor, text, now, who);   // sharing again: same link, newer town
     else {
       if (q.count.get().n >= MAX_TOWNS) return send(res, 507, { error: 'No room for more towns just now.' });
       for (let tries = 0; tries < 8 && !id; tries++) {
         const tryId = newId();
-        try { q.add.run(tryId, who, about.name, about.day, about.critters, text, now); id = tryId; }
+        try { q.add.run(tryId, who, about.name, about.day, about.critters, about.mayor, text, now); id = tryId; }
         catch (e) { if (!/UNIQUE/i.test(e.message) || q.mine.get(who)) throw e; }   // (those six letters are taken: try another six)
       }
     }
@@ -156,7 +160,7 @@ async function handle(req, res) {
     return send(res, 200, { gone: q.remove.run(who).changes > 0 });
   }
   if (req.method === 'GET' && path === '/api/towns') {
-    return send(res, 200, { towns: q.list.all() });
+    return send(res, 200, { towns: q.list.all().map(t => ({ ...t, mayor: t.mayor ? JSON.parse(t.mayor) : null })) });
   }
   const m = /^\/api\/towns\/([^/]+)$/.exec(path);
   if (req.method === 'GET' && m) {

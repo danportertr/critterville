@@ -57,7 +57,7 @@ cv.addEventListener('pointerdown', e => {
   if (S.viewing && S.now < S.viewing.until) { S.viewing = null; return; }   // tap anywhere to put the painting down
   if (c) {
     const friend = bestFriend(c);
-    say(c, c.pranking ? `${c.name}... hee hee` : friend ? `${c.name} (♥ ${friend.name})` : c.name, 2.4); c.surprise = 0.5;
+    say(c, c.pranking ? `${c.name}... hee hee` : friend ? `${title(c)} (♥ ${friend.name})` : title(c), 2.4); c.surprise = 0.5;
     if (c.act !== 'swing' && c.act !== 'swim') c.hopV = 170;
     if (isFree(c)) setAct(c, 'wave', 1.6);
     return;
@@ -90,6 +90,7 @@ cv.addEventListener('pointermove', e => { const p = toWorld(e); cv.style.cursor 
 
 // "new town" asks what to call it: 25 names to pick from. Closing the
 // question without picking leaves the town as it is.
+const title = c => S.mayor === c.seed ? `Mayor ${c.name}` : c.name;
 document.getElementById('reset').addEventListener('click', async () => {
   const name = await pickName('Start a new town?', 'The town you have now will be gone for good. Pick a name for the new one, or close this to keep things as they are.');
   if (name === null) return;

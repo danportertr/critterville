@@ -19,7 +19,7 @@ function tokenFor(sub, { key = privateKey, aud = CLIENT, exp = Date.now() / 1000
   return `${head}.${createSign('RSA-SHA256').update(head).sign(key).toString('base64url')}`;
 }
 const pack = town => deflateRawSync(Buffer.from(JSON.stringify(town))).toString('base64url');
-const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, clock, critters: Array.from({ length: critters }, (_, i) => ({ name: ['Bobo', 'Mimi', 'Pup', 'Tako', 'Lolu', 'Kiffy', 'Nuble', 'Fens', 'Zuzu'][i % 9] })), ...(typeof nameId === 'number' ? { nameId } : nameId) });
+const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, clock, critters: Array.from({ length: critters }, (_, i) => ({ seed: 100 + i, head: '#ff8fc7', body: '#ffe66d', name: ['Bobo', 'Mimi', 'Pup', 'Tako', 'Lolu', 'Kiffy', 'Nuble', 'Fens', 'Zuzu'][i % 9] })), ...(typeof nameId === 'number' ? { nameId } : nameId) });
 
 const MOSSY = 10, PICKLE = 53 * 50 + 18;   // Mossy Hollow and Pickle Nook, by their numbers in the list
 const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
@@ -65,7 +65,12 @@ try {
   await post(town(PICKLE, 6, 900), bob);
   const list = (await (await fetch(`${api}/towns`)).json()).towns;
   expect('the towns page', list.map(t => [t.name, t.day, t.critters]), [['Pickle Nook', 4, 6], ['Mossy Hollow', 21, 9]]);
-  expect('the towns page says nothing about who', Object.keys(list[0]).sort(), ['at', 'critters', 'day', 'id', 'name']);
+  expect('the towns page says nothing about who', Object.keys(list[0]).sort(), ['at', 'critters', 'day', 'id', 'mayor', 'name']);
+  expect('a town shared without a mayor has none', list[0].mayor, null);
+  await post(town({ nameId: PICKLE, mayor: 102 }, 6, 900), bob);
+  expect('the mayor on the towns page', (await (await fetch(`${api}/towns`)).json()).towns[0].mayor, { name: 'Pup', seed: 102, head: '#ff8fc7', body: '#ffe66d' });
+  await post(town({ nameId: PICKLE, mayor: 999 }, 6, 900), bob);
+  expect('a mayor who is not one of the critters', (await (await fetch(`${api}/towns`)).json()).towns[0].mayor, null);
   expect('taking a town down', (await (await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${ann}` } })).json()).gone, true);
   expect('...and it is gone', (await fetch(`${api}/towns/${id}`)).status, 404);
   expect('...from the page too', (await (await fetch(`${api}/towns`)).json()).towns.length, 1);
