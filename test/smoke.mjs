@@ -54,7 +54,9 @@ const { S } = await import('../src/state.js');
 const { updateWorld } = await import('../src/sim/world.js');
 const { render } = await import('../src/draw/render.js');
 const { newTown } = await import('../src/world/town.js');
-const { save, load } = await import('../src/world/save.js');
+const { save, load, snapshot: snapshotOf } = await import('../src/world/save.js');
+const { unsafeText } = await import('../server/safe.mjs');
+const WORDS = new Set((await import('node:fs')).readFileSync(new URL('../server/words.txt', import.meta.url), 'utf8').split('\n').filter(Boolean));
 const { startDiary } = await import('../src/journal.js');
 
 const day = () => Math.floor(S.clock / DAY) + 1;
@@ -111,6 +113,9 @@ for (const [w, h, name] of SIZES) {
       if (S.critters.length !== before.critters || S.houses.length !== before.houses) fail(`loading changed the town: ${JSON.stringify(before)} became ${S.critters.length} critters, ${S.houses.length} houses`);
     }
   }
+  // Would the server take this town if it were shared? (All its text has to be made of the game's own words.)
+  const odd = unsafeText(JSON.parse(JSON.stringify(snapshotOf())), WORDS);
+  if (odd) fail(`the town has ${odd}, which the server would turn away: add the word to the game's text, or run \`npm run words\``);
   if (crowds.length >= 3 && crowds.reduce((a, b) => a + b, 0) / crowds.length < 2.5) fail(`hardly anyone watches the plays (audiences: ${crowds.join(' ')})`);
   for (const l of lights.slice(0, -1)) if (l.join() !== 'up,on,down') fail(`a set of lights went ${l.join(' > ')} instead of up > on > down`);
   total += seen.size;

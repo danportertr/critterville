@@ -16,15 +16,19 @@
 // email. Shared towns are kept until their owner takes them down.
 // Apache sits in front of this (see server/apache.conf) and passes /api/ on.
 import { createServer } from 'node:http';
-import { mkdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomInt, createHash, createPublicKey, verify } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { unsafeText } from './safe.mjs';
 
 // (on the server the name list sits next to this file; in the repo it's the game's own copy)
 const { isNameId, townName } = await import('./townNames.mjs').catch(() => import('../src/data/townNames.js'));
 
+// every word the game can write (tools/words.mjs makes this): a shared town may contain no others
+const WORDS = new Set(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'words.txt'), 'utf8').split('\n').filter(Boolean));
 const PORT = +process.env.PORT || 8418;
 const ROOT = process.env.DATA_DIR || '/var/lib/critterville';
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
@@ -112,7 +116,9 @@ async function owner(req) {
 function describe(packed) {
   const d = JSON.parse(inflateRawSync(Buffer.from(packed, 'base64url'), { maxOutputLength: 4e6 }).toString('utf8'));
   if (!d || !Array.isArray(d.critters) || !d.critters.length || d.critters.length > 40 || !Number.isFinite(d.clock)) throw new Error('not a town');
-  if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list: whatever text the town might carry is never looked at
+  if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list, never text
+  const odd = unsafeText(d, WORDS);                     // and everything written in it has to be the game's own words
+  if (odd) { console.log(`turned a town away: it has ${odd}`); throw new Error('text'); }
   return { name: townName(d.nameId), day: Math.floor(d.clock / 300) + 1, critters: d.critters.length };
 }
 
@@ -129,7 +135,7 @@ async function handle(req, res) {
     let text, about;
     try { text = (await body(req)).trim(); } catch (e) { return send(res, 413, { error: 'That town is too big to share.' }); }
     try { if (!PACKED.test(text)) throw new Error('not packed'); about = describe(text); }
-    catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : 'That does not look like a town.' }); }
+    catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : e.message === 'text' ? 'That town has writing in it that the game did not write.' : 'That does not look like a town.' }); }
     const had = q.mine.get(who), now = Date.now();
     let id = had && had.id;
     if (id) q.update.run(about.name, about.day, about.critters, text, now, who);   // sharing again: same link, newer town

@@ -4,9 +4,10 @@
   "type": "module",
   "description": "A tiny town of little guys who walk around and do things. The game itself is plain files with no build step; this file is only for the checks.",
   "scripts": {
-    "test": "node test/smoke.mjs && node test/server.mjs",
+    "test": "node tools/words.mjs --check && node test/smoke.mjs && node test/server.mjs",
     "lint": "eslint . --max-warnings 0",
-    "check": "npm run lint && npm test"
+    "check": "npm run lint && npm test",
+    "words": "node tools/words.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

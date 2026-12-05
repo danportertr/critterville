@@ -11,7 +11,7 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser },
   },
   {
-    files: ['test/**/*.mjs', 'server/**/*.mjs', 'eslint.config.js'],
+    files: ['test/**/*.mjs', 'server/**/*.mjs', 'tools/**/*.mjs', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
   {

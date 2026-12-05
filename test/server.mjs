@@ -19,7 +19,7 @@ function tokenFor(sub, { key = privateKey, aud = CLIENT, exp = Date.now() / 1000
   return `${head}.${createSign('RSA-SHA256').update(head).sign(key).toString('base64url')}`;
 }
 const pack = town => deflateRawSync(Buffer.from(JSON.stringify(town))).toString('base64url');
-const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, ...(typeof nameId === 'number' ? { nameId } : nameId), clock, critters: Array.from({ length: critters }, (_, i) => ({ name: `C${i}` })) });
+const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, clock, critters: Array.from({ length: critters }, (_, i) => ({ name: ['Bobo', 'Mimi', 'Pup', 'Tako', 'Lolu', 'Kiffy', 'Nuble', 'Fens', 'Zuzu'][i % 9] })), ...(typeof nameId === 'number' ? { nameId } : nameId) });
 
 const MOSSY = 10, PICKLE = 53 * 50 + 18;   // Mossy Hollow and Pickle Nook, by their numbers in the list
 const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
@@ -42,8 +42,15 @@ try {
   expect('a token meant for another site', (await post(town(MOSSY), tokenFor('ann', { aud: 'other' }))).status, 401);
   expect('a token that has run out', (await post(town(MOSSY), tokenFor('ann', { exp: Date.now() / 1000 - 3600 }))).status, 401);
   expect('a made-up town name', (await post(town({ name: 'Rude Wordville', townName: 'Rude Wordville' }), ann)).status, 400);
-  expect('a made-up name alongside a real number', (await (await post(town({ nameId: PICKLE, name: 'Rude Wordville', townName: 'Rude Wordville' }), tokenFor('eve'))).json()).name, 'Pickle Nook');
+  expect('a made-up name alongside a real number', (await post(town({ nameId: PICKLE, name: 'Rude Wordville', townName: 'Rude Wordville' }), ann)).status, 400);
+  const diary = text => town({ nameId: MOSSY, journal: { diary: [{ day: 3, text }] } });
+  expect('a diary line in the game\'s own words', (await post(diary('Blilu caught a fish in the pond.'), tokenFor('eve'))).status, 201);
   await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokenFor('eve')}` } });
+  expect('a diary line with a made-up word', (await post(diary('Blilu says buy cheap watches'), ann)).status, 400);
+  expect('a diary line with a link', (await post(diary('visit https://example.com/pond'), ann)).status, 400);
+  expect('a diary line with markup', (await post(diary('<b>pond</b>'), ann)).status, 400);
+  expect('a critter with a made-up name', (await post(town({ nameId: MOSSY, critters: [{ name: 'Rudeword' }] }), ann)).status, 400);
+  expect('a very long piece of text', (await post(diary('pond '.repeat(200)), ann)).status, 400);
   expect('a number off the end of the list', (await post(town(5000), ann)).status, 400);
   expect('a number that is not whole', (await post(town(12.5), ann)).status, 400);
   expect('something that is not a town', (await post('hello_there_this_is_not_a_town', ann)).status, 400);
