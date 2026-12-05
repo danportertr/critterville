@@ -19,9 +19,13 @@ import { portrait } from './draw/portrait.js';
 import { note } from './journal.js';
 
 const ROUND = new Set(['x', 'y', 'tx', 'ty', 'rx', 'ry', 'bobx', 'boby']);
-/** A snapshot with the bulky bits taken out (photographs, the older diary pages, needless decimal places), so the link is as short as it can be. */
+/**
+ * What gets shared: the town as it stands, without its past. The journal (the diary, the fish book, the
+ * night sky), the plays, the news going round and the post all stay at home, which keeps a shared town small
+ * and leaves much less writing in it. Needless decimal places go too.
+ */
 function slim(d) {
-  const out = { ...d, plays: (d.plays || []).map(p => ({ ...p, photos: [] })), journal: { ...d.journal, diary: d.journal.diary.slice(-30) } };
+  const out = { ...d, journal: { fish: {}, sky: {}, diary: [] }, plays: [], news: [], mail: [], rumour: null, critters: d.critters.map(c => ({ ...c, knows: {} })) };
   return JSON.stringify(out, (k, v) => typeof v !== 'number' || Number.isInteger(v) ? v : ROUND.has(k) ? Math.round(v) : Math.round(v * 100) / 100);
 }
 const pipe = async (bytes, through) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(through)).arrayBuffer());
@@ -197,6 +201,7 @@ export function showVisiting() {
   if (!$visiting) return;
   $visiting.hidden = false;
   document.body.classList.add('visiting');
+  document.getElementById('journal-btn').hidden = true;   // (the journal stays at home: a shared town comes without it)
   $visiting.querySelector('span').textContent = S.nameId !== null ? S.name : "a friend's town";
   const $home = $visiting.querySelector('button');
   $home.textContent = hasSave() ? 'back to my town' : 'start my own town';

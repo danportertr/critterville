@@ -57,7 +57,7 @@ function pane(kind, x, y, fill, seed, bars) {
 const ANNEX_WINDOW = [[-76, -29], [-61, -30], [-60, -14], [-75, -13]];
 function panes(h, fill) {
   const sd = h.seed, l = look(h), top = wallTop(h);
-  l.wins.forEach((w, i) => pane(w.kind, i ? 29.5 : -31.5, -41 + w.dy, fill, sd + 40 + i, l.bars));
+  l.wins.forEach((w, i) => pane(w.kind, i ? 33.5 : -34.5, -41 + w.dy, fill, sd + 40 + i, l.bars));
   ctx.save(); ctx.scale(l.door, 1);
   box([[-13, -48], [10, -50], [11, -30], [-11, -27]], fill, sd + 44, 0.5, 2.2);                  // the pane in the door
   ctx.restore();

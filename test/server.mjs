@@ -43,12 +43,13 @@ try {
   expect('a token that has run out', (await post(town(MOSSY), tokenFor('ann', { exp: Date.now() / 1000 - 3600 }))).status, 401);
   expect('a made-up town name', (await post(town({ name: 'Rude Wordville', townName: 'Rude Wordville' }), ann)).status, 400);
   expect('a made-up name alongside a real number', (await post(town({ nameId: PICKLE, name: 'Rude Wordville', townName: 'Rude Wordville' }), ann)).status, 400);
-  const diary = text => town({ nameId: MOSSY, journal: { diary: [{ day: 3, text }] } });
-  expect('a diary line in the game\'s own words', (await post(diary('Blilu caught a fish in the pond.'), tokenFor('eve'))).status, 201);
+  const diary = text => town({ nameId: MOSSY, songs: [{ name: text }] });   // (a song's name: about the only free text a shared town still has)
+  expect('a town that brings its diary along', (await post(town({ nameId: MOSSY, journal: { diary: [{ day: 3, text: 'Blilu caught a fish in the pond.' }] } }), ann)).status, 400);
+  expect('writing in the game\'s own words', (await post(diary('Blilu caught a fish in the pond.'), tokenFor('eve'))).status, 201);
   await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${tokenFor('eve')}` } });
-  expect('a diary line with a made-up word', (await post(diary('Blilu says buy cheap watches'), ann)).status, 400);
-  expect('a diary line with a link', (await post(diary('visit https://example.com/pond'), ann)).status, 400);
-  expect('a diary line with markup', (await post(diary('<b>pond</b>'), ann)).status, 400);
+  expect('writing with a made-up word', (await post(diary('Blilu says buy cheap watches'), ann)).status, 400);
+  expect('writing with a link', (await post(diary('visit https://example.com/pond'), ann)).status, 400);
+  expect('writing with markup', (await post(diary('<b>pond</b>'), ann)).status, 400);
   expect('a critter with a made-up name', (await post(town({ nameId: MOSSY, critters: [{ name: 'Rudeword' }] }), ann)).status, 400);
   expect('a very long piece of text', (await post(diary('pond '.repeat(200)), ann)).status, 400);
   expect('a number off the end of the list', (await post(town(5000), ann)).status, 400);

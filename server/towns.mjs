@@ -117,6 +117,7 @@ async function owner(req) {
 function describe(packed) {
   const d = JSON.parse(inflateRawSync(Buffer.from(packed, 'base64url'), { maxOutputLength: 4e6 }).toString('utf8'));
   if (!d || !Array.isArray(d.critters) || !d.critters.length || d.critters.length > 40 || !Number.isFinite(d.clock)) throw new Error('not a town');
+  if ((d.journal && d.journal.diary && d.journal.diary.length) || (d.plays && d.plays.length)) throw new Error('text');   // the journal isn't shared
   if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list, never text
   const odd = unsafeText(d, WORDS);                     // and everything written in it has to be the game's own words
   if (odd) { console.log(`turned a town away: it has ${odd}`); throw new Error('text'); }

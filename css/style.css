@@ -117,3 +117,4 @@ body.splash #hud, body.splash #hint, body.splash #log, body.splash > button, bod
 body.splash #menu { display: none; }
 #menu-items > #journal-btn { margin-top: 9px; }   /* towns, share and new town sit together; the rest below them */
 #journal { z-index: 5; }   /* over the menu */
+@media (max-width: 900px) { #visiting { top: 58px; left: 16px; transform: none; bottom: auto; } }   /* under the town's name, not over it */

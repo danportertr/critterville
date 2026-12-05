@@ -129,6 +129,7 @@ audio
 austria
 authorization
 aw
+await
 away
 aww
 b
@@ -1188,6 +1189,7 @@ grassywick
 gravel
 great
 green
+greet
 grew
 grid
 grinning
@@ -1204,6 +1206,7 @@ gub
 guble
 gubo
 gudle
+guest
 guffy
 guko
 gulp
@@ -1692,11 +1695,13 @@ max
 maxangle
 may
 mayor
+mayorathome
 mbo
 me
 meadow
 media
 meditation
+meet
 melody
 melted
 members
@@ -2197,6 +2202,7 @@ players
 playgoer
 playing
 plays
+pleased
 pleiades
 plenty
 ploink
@@ -3178,6 +3184,7 @@ weave
 wedding
 weeds
 weight
+welcome
 well
 wellwork
 went

@@ -19,6 +19,7 @@ import { VERSION } from './version.js';
 import { checkForNewer, freshReload, log, setTownName } from './ui.js';
 import { hasLink, readLink, showVisiting } from './share.js';
 import { showSplash } from './splash.js';
+import { sendGuest } from './guest.js';
 
 const SPEED = clamp(parseFloat(new URLSearchParams(location.search).get('speed')) || 1, 0.1, 60);
 
@@ -79,7 +80,7 @@ function visit(town) {
   let ok = false;
   try { ok = !!town && restore(town); } catch (e) { console.error(e); }
   if (!ok) { home(); log("That link's town couldn't be opened (it may have been taken down), so this is yours."); return; }
-  S.visiting = true; showVisiting();
+  S.visiting = true; showVisiting(); sendGuest();
   log(`You're visiting ${S.nameId === null ? "a friend's town" : S.name}, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
   requestAnimationFrame(frame);
 }
