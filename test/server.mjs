@@ -84,6 +84,17 @@ try {
   server.kill(); await new Promise(r => server.once('exit', r));
   server = start(); await new Promise(r => server.stdout.once('data', r));
   expect('still on the page after a restart', (await (await fetch(`${api}/towns`)).json()).towns.map(t => t.name), ['Pickle Nook']);
+  // staying signed in
+  const made = await fetch(`${api}/session`, { method: 'POST', headers: { Authorization: `Bearer ${bob}` } });
+  expect('swapping a Google sign-in for a lasting one', made.status, 201);
+  const { session } = await made.json(), asBob = { Authorization: `Session ${session}` };
+  expect('no lasting sign-in without a Google one', (await fetch(`${api}/session`, { method: 'POST' })).status, 401);
+  const reshare = await fetch(`${api}/towns`, { method: 'POST', body: town(PICKLE, 8, 1500), headers: asBob });
+  expect('sharing again with just the lasting sign-in', reshare.status, 201);
+  expect('...which updates the same town', (await (await fetch(`${api}/towns`)).json()).towns.map(t => [t.name, t.critters]), [['Pickle Nook', 8]]);
+  expect('a made-up lasting sign-in', (await fetch(`${api}/towns`, { method: 'POST', body: town(PICKLE), headers: { Authorization: 'Session aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' } })).status, 401);
+  await fetch(`${api}/session`, { method: 'DELETE', headers: asBob });
+  expect('after signing out it no longer works', (await fetch(`${api}/towns`, { method: 'POST', body: town(PICKLE), headers: asBob })).status, 401);
   expect('a path that tries to climb out', (await fetch(`${api}/towns/..%2F..%2Fetc`)).status, 404);
 } finally { server.kill(); keys.close(); rmSync(dir, { recursive: true, force: true }); }
 if (failed) process.exit(1);

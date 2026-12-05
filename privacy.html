@@ -32,6 +32,7 @@
 <ul>
   <li>Google tells the Critterville server that the sign-in is real and gives it Google's ID number for your account. The server scrambles that number (a one-way hash) and keeps only the scrambled form. It is used for one thing: so that sharing again replaces your town rather than adding another.</li>
   <li>Your name, email address and profile picture are <b>not</b> kept, and are never shown to anybody.</li>
+  <li>So that you don't have to sign in every time, the server gives your browser a sign-in token of its own, which is stored in your browser and lasts six months. The server keeps only a scrambled copy of it. The <b>sign out</b> button beside your share link removes it.</li>
   <li>The town itself is kept on the server: its name, its critters and their names, its houses, trees and songs. The journal (the diary, the fish book, the plays) is not sent: it stays in your browser. Also kept are when it was shared and how many times it has been visited. All of it is made by the game; the server refuses a town containing any writing the game did not write.</li>
   <li>A shared town is public. It appears on the <b>towns</b> page and anyone with its link can visit it.</li>
 </ul>

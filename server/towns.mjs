@@ -9,6 +9,10 @@
 //   GET  /api/towns        -> the towns to visit, newest first
 //   GET  /api/towns/<id>   -> the packed town, or 404
 //   DELETE /api/towns/mine Authorization: as above -> takes your town down
+//   POST /api/session      Authorization: Bearer <Google ID token> -> { "session": "..." }
+//                          a token of our own that stands in for the Google one for the next six months
+//                          (send it as "Authorization: Session <token>"), so nobody has to sign in every time
+//   DELETE /api/session    Authorization: Session <token> -> signs that browser out
 //
 // Sharing needs a Google sign-in so each person has one town on the page
 // (sharing again replaces it, and the link stays the same). Nothing about the
@@ -17,7 +21,7 @@
 // Apache sits in front of this (see server/apache.conf) and passes /api/ on.
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import { randomInt, createHash, createPublicKey, verify } from 'node:crypto';
+import { randomInt, randomBytes, createHash, createPublicKey, verify } from 'node:crypto';
 import { inflateRawSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -57,7 +61,17 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS towns_newest ON towns (shared_at DESC);
 `);
 try { db.exec('ALTER TABLE towns ADD COLUMN mayor TEXT'); } catch (e) { /* it's already there */ }   // (added after the first towns were shared)
+db.exec(`CREATE TABLE IF NOT EXISTS sessions (
+    hash    TEXT PRIMARY KEY,     -- of the token (the token itself is only ever in the person's browser)
+    owner   TEXT NOT NULL,        -- the same scrambled id the towns table uses
+    expires INTEGER NOT NULL
+  )`);
+const SESSION_DAYS = 180, hashOf = t => createHash('sha256').update(t).digest('hex');
 const q = {
+  session: db.prepare('SELECT owner FROM sessions WHERE hash = ? AND expires > ?'),
+  newSession: db.prepare('INSERT INTO sessions (hash, owner, expires) VALUES (?, ?, ?)'),
+  endSession: db.prepare('DELETE FROM sessions WHERE hash = ?'),
+  oldSessions: db.prepare('DELETE FROM sessions WHERE expires <= ?'),
   mine: db.prepare('SELECT id FROM towns WHERE owner = ?'),
   count: db.prepare('SELECT COUNT(*) AS n FROM towns'),
   add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, mayor, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
@@ -100,8 +114,14 @@ async function googleKey(kid) {
   }
   return null;
 }
-/** Check a Google ID token properly (signature, who it's for, not expired). Returns a scrambled owner id, or null. */
+/** Who is asking: by one of our own session tokens, or failing that by a Google sign-in. Returns a scrambled owner id, or null. */
 async function owner(req) {
+  const session = (/^Session ([\w-]{20,100})$/.exec(req.headers.authorization || '') || [])[1];
+  if (session) { const row = q.session.get(hashOf(session), Date.now()); return row ? row.owner : null; }
+  return googleOwner(req);
+}
+/** Check a Google ID token properly (signature, who it's for, not expired). Returns a scrambled owner id, or null. */
+async function googleOwner(req) {
   const token = (/^Bearer (.+)$/.exec(req.headers.authorization || '') || [])[1];
   if (!token || !CLIENT_ID) return null;
   try {
@@ -156,6 +176,20 @@ async function handle(req, res) {
     if (!id) return send(res, 500, { error: 'Could not find a free name.' });
     return send(res, 201, { id, name: about.name });
   }
+  if (req.method === 'POST' && path === '/api/session') {   // swap a Google sign-in for a token of our own that lasts
+    const addr = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+    if (tooMany(`in:${addr}`)) return send(res, 429, { error: 'Too many sign-ins. Try again in a while.' });
+    const who = await googleOwner(req);
+    if (!who) return send(res, 401, { error: 'Please sign in again.' });
+    const session = randomBytes(32).toString('base64url');
+    q.newSession.run(hashOf(session), who, Date.now() + SESSION_DAYS * 864e5);
+    return send(res, 201, { session, days: SESSION_DAYS });
+  }
+  if (req.method === 'DELETE' && path === '/api/session') {
+    const session = (/^Session ([\w-]{20,100})$/.exec(req.headers.authorization || '') || [])[1];
+    if (session) q.endSession.run(hashOf(session));
+    return send(res, 200, { ok: true });
+  }
   if (req.method === 'DELETE' && path === '/api/towns/mine') {
     const who = await owner(req);
     if (!who) return send(res, 401, { error: 'Please sign in again.' });
@@ -176,7 +210,7 @@ async function handle(req, res) {
   send(res, 404, { error: 'Nothing here.' });
 }
 
-setInterval(() => { for (const [addr, times] of recent) if (!times.some(t => Date.now() - t < 3600e3)) recent.delete(addr); }, 3600e3).unref();
+setInterval(() => { q.oldSessions.run(Date.now()); for (const [addr, times] of recent) if (!times.some(t => Date.now() - t < 3600e3)) recent.delete(addr); }, 3600e3).unref();
 
 createServer((req, res) => { handle(req, res).catch(e => { console.error(e); if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' }); }); })
   .listen(PORT, '127.0.0.1', () => console.log(`Critterville towns on 127.0.0.1:${PORT}, kept in ${ROOT}; sharing is ${CLIENT_ID ? 'on' : 'off (no GOOGLE_CLIENT_ID)'}`));

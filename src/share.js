@@ -65,7 +65,11 @@ export async function readLink() {
 }
 
 // ---- signing in ----
-let token = null, tokenUntil = 0;
+// After signing in with Google once, the server gives this browser a token of its own that lasts six months,
+// so sharing again doesn't mean signing in again. It's kept in this browser's storage and nowhere else.
+const SESSION_KEY = 'critterville-session';
+const stored = () => { try { return localStorage.getItem(SESSION_KEY); } catch (e) { return null; } };
+const forget = () => { try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* nothing kept anyway */ } };
 function loadGoogle() {
   return new Promise((resolve, reject) => {
     if (window.google && window.google.accounts) return resolve();
@@ -75,9 +79,9 @@ function loadGoogle() {
     document.head.append(s);
   });
 }
-/** A Google sign-in that's still good, asking for one if need be. Resolves to null if they close the question. */
+/** What to put in the Authorization header: the remembered sign-in, or a new one. Resolves to null if they close the question. */
 async function signIn() {
-  if (token && Date.now() < tokenUntil) return token;
+  if (stored()) return `Session ${stored()}`;
   await loadGoogle();
   return new Promise(resolve => {
     let got = null;
@@ -89,9 +93,12 @@ async function signIn() {
     small.append(more); $b.append($g, small);
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
-      callback: r => {
-        got = token = r.credential;
-        try { tokenUntil = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 - 60000; } catch (e) { tokenUntil = Date.now() + 30 * 60000; }
+      callback: async r => {
+        try {   // swap Google's short-lived sign-in for our own lasting one
+          const res = await fetch(`${API}/session`, { method: 'POST', headers: { Authorization: `Bearer ${r.credential}` } });
+          if (res.ok) { const { session } = await res.json(); try { localStorage.setItem(SESSION_KEY, session); } catch (e) { /* private window: it'll just ask again next time */ } got = `Session ${session}`; }
+          else got = `Bearer ${r.credential}`;
+        } catch (e) { got = `Bearer ${r.credential}`; }
         closeDialog();
       },
     });
@@ -149,12 +156,21 @@ function showLink(url, heading, lede) {
     try {
       const who = await signIn();
       if (!who) return again();
-      const res = await fetch(`${API}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${who}` } });
+      const res = await fetch(`${API}/towns/mine`, { method: 'DELETE', headers: { Authorization: who } });
+      if (res.status === 401) forget();
       if (!res.ok) throw new Error(`the server said ${res.status}`);
       openDialog('Taken down').append(el('p', '', `${S.name} is off the towns page, and its link no longer works. Your own town is just as it was.`));
     } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
   });
   foot.append(down, el('span', 'meta', 'removes it from the towns page'));
+  if (stored()) {   // signed in on this browser: a way to undo that
+    const out = el('button', '', 'sign out');
+    out.addEventListener('click', async () => {
+      try { await fetch(`${API}/session`, { method: 'DELETE', headers: { Authorization: `Session ${stored()}` } }); } catch (e) { /* forgotten here either way */ }
+      forget(); out.replaceWith(el('span', 'meta', "signed out: it'll ask again next time you share"));
+    });
+    foot.append(out);
+  }
   const links = el('p', 'meta');
   links.innerHTML = '<a href="privacy.html" target="_blank" rel="noopener">privacy</a> · <a href="terms.html" target="_blank" rel="noopener">terms</a>';
   $b.append(foot, links);
@@ -162,10 +178,14 @@ function showLink(url, heading, lede) {
 async function share() {
   if (!GOOGLE_CLIENT_ID) return log("Sharing isn't switched on yet.");
   if (!await nameFirst() || !await mayorFirst()) return;
-  const who = await signIn();
+  let who = await signIn();
   if (!who) return;
-  const res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: `Bearer ${who}` }, body: await encodeTown(snapshot()) });
-  if (res.status === 401) token = null;
+  let res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
+  if (res.status === 401 && stored()) {   // the remembered sign-in has run out (or was signed out elsewhere): ask once more
+    forget(); who = await signIn();
+    if (!who) return;
+    res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
+  }
   if (!res.ok) throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`);
   const { id } = await res.json();
   showLink(linkTo(id), `${S.name} is on the towns page`, 'Anyone can visit it from the towns button, or with this link. They see it as it is right now; share again whenever you want to bring it up to date.');
