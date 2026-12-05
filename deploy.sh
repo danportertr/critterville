@@ -8,6 +8,7 @@ HOST="${DEPLOY_HOST:-dan-claude@critterville.town}"
 rsync -az --delete index.html css src assets "$HOST:/srv/www/critterville/"
 if [ "$1" = "api" ]; then
   rsync -az server/towns.mjs "$HOST:/srv/critterville-api/towns.mjs"
+  rsync -az src/data/townNames.js "$HOST:/srv/critterville-api/townNames.mjs"
   ssh "$HOST" sudo /usr/bin/systemctl restart critterville-api
 fi
 echo "Deployed build $(sed -n 's/.*n: \([0-9]*\).*/\1/p' src/version.js) to $HOST"

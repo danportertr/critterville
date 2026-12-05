@@ -8,6 +8,7 @@ export const S = {
   critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], tufts: [], flies: [],
   pond: null, stream: null,        // nature: a town has a pond, a stream, or both
   bridge: null,                    // over the stream, once the critters build one
+  name: 'Critterville',            // the town's real name (new towns pick one: data/townNames.js)
   townName: 'Critterville',        // what the corner says (the prankster has been known to change it)
   plays: [],                       // playbills of plays that have been put on: {title, day, cast, twist, ending}
   songs: [], songId: 0, band: null, // the town's tunes, and whoever is playing right now (activities/music.js)

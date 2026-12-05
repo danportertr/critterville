@@ -116,7 +116,7 @@ export function updateWorld(dt) {
   const p = phase();
   if (lastPhase !== null) {
     if (lastPhase < 0.6 && p >= 0.6) for (const c of S.critters) c.owl = rand() < 0.3;   // who stays up tonight
-    if (p < lastPhase) log(`Day ${dayNum()} in Critterville.`);
+    if (p < lastPhase) log(`Day ${dayNum()} in ${S.name}.`);
   }
   lastPhase = p;
 

@@ -15,8 +15,9 @@ import './journalPanel.js';
 import { startDiary } from './journal.js';
 import { trigger } from './events/index.js';
 import { VERSION } from './version.js';
-import { checkForNewer, freshReload, log } from './ui.js';
+import { checkForNewer, freshReload, log, setTownName } from './ui.js';
 import { hasLink, readLink, showVisiting } from './share.js';
+import { showSplash } from './splash.js';
 
 const SPEED = clamp(parseFloat(new URLSearchParams(location.search).get('speed')) || 1, 0.1, 60);
 
@@ -66,7 +67,10 @@ function boot() {
   home();
 }
 function home() {
-  if (!load()) { newTown(); startDiary(); }
+  if (!load()) {   // nobody's been here before: a meadow to look at behind the splash, until they start a town of their own
+    newTown(); S.visiting = true; setTownName('Critterville');
+    showSplash(name => { S.visiting = false; newTown(name); rebuildObs(); startDiary(); save(); });
+  }
   requestAnimationFrame(frame);
 }
 /** Visit the town that came in a link, or go home if it can't be opened. */
@@ -75,7 +79,7 @@ function visit(town) {
   try { ok = !!town && restore(town); } catch (e) { console.error(e); }
   if (!ok) { home(); log("That link's town couldn't be opened (it may be an old link), so this is yours."); return; }
   S.visiting = true; showVisiting();
-  log(`You're visiting a friend's town, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
+  log(`You're visiting ${S.name === 'Critterville' ? "a friend's town" : S.name}, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
   requestAnimationFrame(frame);
 }
 // critterville.status() says what's being built and how far along the monument is.

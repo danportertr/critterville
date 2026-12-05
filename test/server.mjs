@@ -1,0 +1,62 @@
+// Tests the shared-towns server (server/towns.mjs) for real: starts it against
+// a temporary folder, with a stand-in for Google's sign-in keys, and shares,
+// lists, visits and removes towns the way the game does.
+//   node test/server.mjs
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { generateKeyPairSync, createSign } from 'node:crypto';
+import { deflateRawSync } from 'node:zlib';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const CLIENT = 'test-client.apps.googleusercontent.com', PORT = 8497, KEYS = 8496;
+const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const stranger = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey;
+const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+function tokenFor(sub, { key = privateKey, aud = CLIENT, exp = Date.now() / 1000 + 600 } = {}) {
+  const head = `${b64({ alg: 'RS256', kid: 'k1', typ: 'JWT' })}.${b64({ iss: 'https://accounts.google.com', aud, sub, exp })}`;
+  return `${head}.${createSign('RSA-SHA256').update(head).sign(key).toString('base64url')}`;
+}
+const pack = town => deflateRawSync(Buffer.from(JSON.stringify(town))).toString('base64url');
+const town = (name, critters = 7, clock = 3000) => pack({ v: 4, name, clock, critters: Array.from({ length: critters }, (_, i) => ({ name: `C${i}` })) });
+
+const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
+const keys = createServer((req, res) => res.end(JSON.stringify({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] }))).listen(KEYS);
+const server = spawn(process.execPath, ['server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise(r => server.stdout.once('data', r));
+
+const api = `http://127.0.0.1:${PORT}/api`;
+const post = (body, token) => fetch(`${api}/towns`, { method: 'POST', body, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+let failed = 0;
+function expect(what, got, want) {
+  if (JSON.stringify(got) === JSON.stringify(want)) return;
+  failed++; console.error(`FAIL  ${what}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+}
+try {
+  const ann = tokenFor('ann'), bob = tokenFor('bob');
+  expect('sharing without signing in', (await post(town('Mossy Hollow'))).status, 401);
+  expect('a token signed by somebody else', (await post(town('Mossy Hollow'), tokenFor('ann', { key: stranger }))).status, 401);
+  expect('a token meant for another site', (await post(town('Mossy Hollow'), tokenFor('ann', { aud: 'other' }))).status, 401);
+  expect('a token that has run out', (await post(town('Mossy Hollow'), tokenFor('ann', { exp: Date.now() / 1000 - 3600 }))).status, 401);
+  expect('a made-up town name', (await post(town('Rude Wordville'), ann)).status, 400);
+  expect('something that is not a town', (await post('hello_there_this_is_not_a_town', ann)).status, 400);
+
+  const first = await post(town('Mossy Hollow', 7, 3000), ann);
+  expect('sharing a town', first.status, 201);
+  const { id, name } = await first.json();
+  expect('the name that comes back', name, 'Mossy Hollow');
+  expect('visiting it', await (await fetch(`${api}/towns/${id}`)).text(), town('Mossy Hollow', 7, 3000));
+  const again = await (await post(town('Mossy Hollow', 9, 6100), ann)).json();
+  expect('sharing again keeps the same link', again.id, id);
+  await post(town('Pickle Nook', 6, 900), bob);
+  const list = (await (await fetch(`${api}/towns`)).json()).towns;
+  expect('the towns page', list.map(t => [t.name, t.day, t.critters]), [['Pickle Nook', 4, 6], ['Mossy Hollow', 21, 9]]);
+  expect('the towns page says nothing about who', Object.keys(list[0]).sort(), ['at', 'critters', 'day', 'id', 'name']);
+  expect('taking a town down', (await (await fetch(`${api}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${ann}` } })).json()).gone, true);
+  expect('...and it is gone', (await fetch(`${api}/towns/${id}`)).status, 404);
+  expect('...from the page too', (await (await fetch(`${api}/towns`)).json()).towns.length, 1);
+  expect('a path that tries to climb out', (await fetch(`${api}/towns/..%2F..%2Fetc`)).status, 404);
+} finally { server.kill(); keys.close(); rmSync(dir, { recursive: true, force: true }); }
+if (failed) process.exit(1);
+console.log('ok  the towns server shares, lists, visits and removes towns, and turns away bad sign-ins and made-up names');

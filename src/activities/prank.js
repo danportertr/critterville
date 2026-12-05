@@ -10,7 +10,7 @@
 import { S, built, isNight } from '../state.js';
 import { DAY_LEN, HOUSE } from '../config.js';
 import { TAU, rand, irand, pick, hs } from '../util.js';
-import { log, setTownName, TOWN } from '../ui.js';
+import { log, setTownName } from '../ui.js';
 import { line, box, blob } from '../draw/primitives.js';
 import { puff } from '../puffs.js';
 import { wallTop, WILD } from '../draw/scenery.js';
@@ -82,11 +82,11 @@ const PRANKS = [
     where: () => S.ball && S.ball.roof != null ? S.houses[S.ball.roof] : null, when: () => S.ball.roofAt,
     undo() { const h = S.houses[S.ball.roof]; S.ball.roof = null; if (h) { S.ball.x = h.x - 60; S.ball.y = h.y + 16; S.ball.z = 60; S.ball.vx = -70; } return 'got the ball down off the roof'; } },   // (normally done with apples: see lobApples)
   { id: 'name', w: 1.8,
-    can: () => S.townName === TOWN,
+    can: () => S.townName === S.name,
     at: sign,
-    go() { S.townName = pick(SILLY_NAMES); S.nameAt = S.clock; setTownName(S.townName); return `changed the town's name to ${S.townName}`; },
-    where: () => S.townName !== TOWN ? sign() : null, when: () => S.nameAt,
-    undo() { S.townName = TOWN; setTownName(TOWN); return `put the town's name back to ${TOWN}`; }, paint: true },
+    go() { S.townName = pick(SILLY_NAMES).replace('Critterville', S.name); S.nameAt = S.clock; setTownName(S.townName); return `changed the town's name to ${S.townName}`; },
+    where: () => S.townName !== S.name ? sign() : null, when: () => S.nameAt,
+    undo() { S.townName = S.name; setTownName(S.name); return `put the town's name back to ${S.name}`; }, paint: true },
 ];
 function faced(a) {   // art with a face to draw on
   if (a.progress < 1 || a.moustache || a.dying !== undefined) return false;

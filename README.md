@@ -32,7 +32,7 @@ The critters:
 
 Every day or three something rare happens that leaves the town a little different: a shower brings up flowers (and a rainbow), a shooting star lands and stays as a glowing stone, a windy spell leaves a seedling that grows into a new tree, a duck family moves onto the water, a ring of mushrooms appears and everyone dances in it, or a bag of extra balls turns up for a day. Sometimes they string up lights for a few days (strands between trees and houses, glass globes in the branches) that glow at night, and then take them down again. Every few days they build a stage and put on a play about something that really happened in town, with a twist added (a dragon, a ghost, a duel), in costume, in front of everyone; then they take the stage down again. Now and then there's a picnic, a hat blows away and gets brought back, a postcard arrives from someone who left, or a rumour goes round about something big in the water. Sometimes a traveller wheels a cart into town for a few days: a hatmaker (critters keep their hats), a balloon seller, or an ice cream cart.
 
-You can tap a critter to say hi, tap a house to see who lives there, tap a painting to see it up close, or tap the ground to drop a snack. There's also a little ♪ radio button that plays internet radio (the critters dance more when it's on). There are twenty stations to flick through with the ‹ › buttons, from lofi and jazzhop to rain and birdsong; they're listed in `src/config.js`. The town is saved in your browser, so it's still there when you come back. The **share** button makes a short link you can send to somebody (like `critterville.town/#t=k3x9pq`): a packed-up copy of the town is left with the little server in `server/`, and whoever opens the link visits your town as it was at that moment, without disturbing their own. Shared towns are forgotten 90 days after anyone last opened them. If the server can't be reached, the link carries the whole town instead, which is much longer but needs nobody.
+You can tap a critter to say hi, tap a house to see who lives there, tap a painting to see it up close, or tap the ground to drop a snack. There's also a little ♪ radio button that plays internet radio (the critters dance more when it's on). There are twenty stations to flick through with the ‹ › buttons, from lofi and jazzhop to rain and birdsong; they're listed in `src/config.js`. The town is saved in your browser, so it's still there when you come back. A new town starts by picking its name from 25 on offer (there are 5,000, all made of two harmless words; see `src/data/townNames.js`). The **share** button asks you to sign in with Google, then puts your town on the **towns** page and gives you a short link to it (like `critterville.town/#t=k3x9pq`). Anyone can visit a shared town, from the towns button or the link: they see it as it was when it was shared, and it carries on by itself while they watch, without disturbing their own. Each person has one town on the page; sharing again brings it up to date. Nothing about the person is kept or shown, and a town is forgotten 90 days after it was last shared or visited.
 
 ## Which build am I looking at?
 
@@ -92,7 +92,9 @@ src/
   data/plays.js      the plots, parts and twists plays are made from
   radio.js           the lofi radio button, and the sound on/off button
   audio.js           the synthesiser behind the critters' instruments
-  share.js           the share link, and visiting somebody else's town
+  share.js           sharing, the towns page, and visiting somebody else's town
+  splash.js          the front door, for somebody without a town yet
+  dialog.js          the pop-up used for picking names, signing in, and the towns list
   data/music.js      making up instruments and songs
   draw/
     primitives.js    wobbly hand-drawn shapes ("line boil")
@@ -142,6 +144,8 @@ Register it in `src/activities/index.js` and critters will start doing it. The h
 
 ## The server
 
-The game is plain files and runs anywhere. The one thing that needs a server is short share links: `server/towns.mjs` is a small Node program (no packages) that keeps each shared town as a file and hands back a six-letter name for it. On critterville.town it runs as a systemd service (`server/critterville-api.service`) behind Apache (`server/apache.conf`), which also serves the game's files.
+The game is plain files and runs anywhere. The one thing that needs a server is sharing: `server/towns.mjs` is a small Node program (no packages) that keeps each shared town as a file, checks the Google sign-in, and serves the list of towns to visit. On critterville.town it runs as a systemd service (`server/critterville-api.service`) behind Apache (`server/apache.conf`), which also serves the game's files.
+
+Sharing needs a Google OAuth client ID (Google Cloud console, "Web application", with the site's address as an authorised JavaScript origin). It goes in two places: `GOOGLE_CLIENT_ID` in `src/config.js`, and `GOOGLE_CLIENT_ID=...` in `/etc/critterville-api.env` on the server. It isn't a secret.
 
 `./deploy.sh` copies the game to the server; `./deploy.sh api` also updates the towns service and restarts it.

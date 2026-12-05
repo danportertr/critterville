@@ -1,6 +1,9 @@
 // Tunables, palettes and word lists. Nothing in here has behaviour.
 export const SAVE_KEY = 'critterville-v1';
 export const SAVE_VERSION = 4;
+// Sharing needs people to sign in with Google (src/share.js). This is the site's public client ID from the
+// Google Cloud console; while it's empty, share makes an old-style long link instead.
+export const GOOGLE_CLIENT_ID = '';
 export const INK = '#000';
 export const PAPER = '#fffdf8';
 export const LW = 2.6;          // outline thickness, in world units

@@ -27,7 +27,21 @@
   </div>
   <div id="journal-body"></div>
 </div>
-<div id="visiting" hidden>visiting a friend's town <button></button></div>
+<div id="visiting" hidden>visiting <span>a friend's town</span> <button></button></div>
+<div id="splash" hidden>
+  <div class="card">
+    <img src="assets/critter.png" alt="" width="96" height="96">
+    <h2>Critterville</h2>
+    <p>A tiny town of little guys who walk around and do things. They start with a meadow and build the rest themselves. Leave it running.</p>
+    <button id="splash-new">new town</button>
+    <button id="splash-visit">visit other towns</button>
+  </div>
+</div>
+<div id="dialog" role="dialog" aria-labelledby="dialog-title" hidden>
+  <div class="tabs"><h3 id="dialog-title"></h3><button id="dialog-close" aria-label="Close">close</button></div>
+  <div id="dialog-body"></div>
+</div>
+<button id="towns-btn" title="Visit towns other people have shared">towns</button>
 <button id="share-btn" title="Make a link that lets somebody else visit your town" hidden>share</button>
 <button id="sound-btn" title="Whether you can hear the critters' instruments" aria-pressed="true">♫ on</button>
 <div id="radio"><button id="radio-prev" title="Previous station" aria-label="Previous station" hidden>‹</button><button id="radio-next" title="Next station" aria-label="Next station" hidden>›</button><button id="radio-toggle" title="Lofi radio" aria-pressed="false">♪ radio</button></div>

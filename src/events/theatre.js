@@ -124,7 +124,7 @@ function raiseCurtain(th) {
     });
   });
   free.filter(c => !cast.includes(c)).forEach(c => takeSeat(c, th));
-  note(`Curtain up! Tonight: “${play.title}”.`);
+  note(`Curtain up! Tonight: “${play.title.replace('Critterville', S.name)}”.`);
   return true;
 }
 function playBeat(th, b) {
@@ -173,7 +173,7 @@ export function updateTheatre(dt) {
     if ((th.wait -= dt) <= 0 && !isNight() && !(crowd && raiseCurtain(th))) th.wait = 3;
   }
   else if (th.phase === 'show') {
-    if (th.cast.some(c => !S.critters.includes(c))) return void curtainDown(Object.assign(th, { title: th.play.title, twist: 'an interruption', ending: 'It had to stop early.' }));
+    if (th.cast.some(c => !S.critters.includes(c))) return void curtainDown(Object.assign(th, { title: th.play.title.replace('Critterville', S.name), twist: 'an interruption', ending: 'It had to stop early.' }));
     const ready = th.cast.every(c => c.act === 'act');
     if (th.beat < 0) {   // waiting for the cast to get into costume
       if ((th.settle -= dt) > 0) return;             // give the audience a moment to find their seats
@@ -185,7 +185,7 @@ export function updateTheatre(dt) {
     if (th.photoT > 0 && (th.photoT -= dt) <= 0) th.wantPhoto = true;   // (render.js takes it, once this frame is drawn)
     if ((th.t += dt) >= th.play.beats[th.beat].d) {
       th.t = 0;
-      if (++th.beat >= th.play.beats.length) return void curtainDown(Object.assign(th, { title: th.play.title, twist: th.play.twist, ending: th.play.ending }));
+      if (++th.beat >= th.play.beats.length) return void curtainDown(Object.assign(th, { title: th.play.title.replace('Critterville', S.name), twist: th.play.twist, ending: th.play.ending }));
       playBeat(th, th.play.beats[th.beat]);
     }
   }

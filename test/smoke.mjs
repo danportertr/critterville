@@ -78,6 +78,7 @@ let total = 0;
 for (const [w, h, name] of SIZES) {
   globalThis.innerWidth = w; globalThis.innerHeight = h;
   for (const fn of listeners.resize || []) fn();
+  S.visiting = false;   // (the page starts behind its splash screen, where nothing is kept)
   newTown(); startDiary();
   const seen = new Set(), events = new Set(), stuck = new Map(), ballGames = new Set(), crowds = [];
   const lights = [];   // how each set of lights went: the phases it passed through

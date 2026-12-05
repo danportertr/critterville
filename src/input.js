@@ -15,6 +15,7 @@ import { newTown } from './world/town.js';
 import { save } from './world/save.js';
 import { ACT, say, setAct, isFree } from './sim/core.js';
 import { refreshStats } from './sim/world.js';
+import { pickName } from './dialog.js';
 
 const toWorld = e => ({ x: e.clientX / S.zoom, y: e.clientY / S.zoom });
 
@@ -87,18 +88,11 @@ cv.addEventListener('pointerdown', e => {
 });
 cv.addEventListener('pointermove', e => { const p = toWorld(e); cv.style.cursor = critterAt(p) || artAt(p) || houseAt(p) ? 'pointer' : 'default'; });
 
-// "new town" asks for a second tap instead of using a confirm() dialog,
-// which embedded browsers tend to block.
-const $reset = document.getElementById('reset');
-let armed = null;
-function disarm() { clearTimeout(armed); armed = null; $reset.textContent = 'new town'; $reset.classList.remove('armed'); }
-$reset.addEventListener('click', () => {
-  if (!armed) {
-    $reset.textContent = 'start over?'; $reset.classList.add('armed');
-    armed = setTimeout(disarm, 3500);
-    return;
-  }
-  disarm();
-  newTown(); rebuildObs(); save(); refreshStats(); log('A brand new meadow.');
+// "new town" asks what to call it: 25 names to pick from. Closing the
+// question without picking leaves the town as it is.
+document.getElementById('reset').addEventListener('click', async () => {
+  const name = await pickName('Start a new town?', 'The town you have now will be gone for good. Pick a name for the new one, or close this to keep things as they are.');
+  if (!name) return;
+  newTown(name); rebuildObs(); save(); refreshStats(); log(`A brand new meadow. It's going to be called ${name}.`);
   startDiary();
 });
