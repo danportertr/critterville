@@ -30,6 +30,7 @@ import { join, dirname } from 'node:path';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkTown } from './safe.mjs';
+import { mayorPicture } from './picture.mjs';
 
 // (on the server the name list sits next to this file; in the repo it's the game's own copy)
 const { isNameId, townName } = await import('./townNames.mjs').catch(() => import('../src/data/townNames.js'));
@@ -81,12 +82,13 @@ const q = {
   add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, mayor, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
   update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, mayor = ?, packed = ?, shared_at = ? WHERE owner = ?'),
   remove: db.prepare('DELETE FROM towns WHERE owner = ?'),
-  about: db.prepare('SELECT name, day, critters, mayor FROM towns WHERE id = ?'),
+  about: db.prepare('SELECT name, day, critters, mayor, shared_at AS at FROM towns WHERE id = ?'),
   list: db.prepare('SELECT id, name, day, critters, mayor, shared_at AS at FROM towns ORDER BY shared_at DESC, rowid DESC LIMIT 200'),
   get: db.prepare('SELECT packed FROM towns WHERE id = ?'),
   visited: db.prepare('UPDATE towns SET visits = visits + 1 WHERE id = ?'),
 };
 const recent = new Map();                // address -> times of its recent shares
+const pictures = new Map();              // town id + mayor -> its preview picture, once drawn
 
 const newId = () => Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 function send(res, status, body, type = 'application/json') {
@@ -203,6 +205,15 @@ async function handle(req, res) {
   if (req.method === 'GET' && path === '/api/towns') {
     return send(res, 200, { towns: q.list.all().map(t => ({ ...t, mayor: t.mayor ? JSON.parse(t.mayor) : null })) });
   }
+  const pic = /^\/t\/([a-z0-9]{6,12})\.png$/.exec(path);
+  if (req.method === 'GET' && pic) {   // the picture for a town's link: its mayor, drawn here
+    const town = q.about.get(pic[1]), look = town && town.mayor && JSON.parse(town.mayor);
+    if (!look) { res.writeHead(302, { Location: '/assets/critter.png' }); return res.end(); }
+    const key = `${pic[1]}:${town.mayor}`;
+    if (!pictures.has(key)) { if (pictures.size > 300) pictures.clear(); pictures.set(key, mayorPicture(look)); }
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' });
+    return res.end(pictures.get(key));
+  }
   const t = /^\/t\/([^/]+)$/.exec(path);
   if (req.method === 'GET' && t) {   // a link to a town: the game's page, saying which town it is
     let page;
@@ -216,6 +227,7 @@ async function handle(req, res) {
         .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
         .replace(/(<meta property="og:description" content=")[^"]*/, `$1${about}`)
         .replace(/(<meta name="description" content=")[^"]*/, `$1${about}`);
+      if (mayor) page = page.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="https://critterville.town/t/${t[1]}.png?${town.at}">\n<meta property="og:image:width" content="600">\n<meta property="og:image:height" content="315">`).replace('content="summary"', 'content="summary_large_image"');
     }
     return send(res, 200, page, 'text/html');
   }

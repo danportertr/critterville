@@ -87,6 +87,10 @@ try {
   // a link to a town says which town it is
   const bobs = (await (await fetch(`${api}/towns`)).json()).towns[0], page = await (await fetch(`http://127.0.0.1:${PORT}/t/${bobs.id}`)).text();
   expect('a town link names the town', /<meta property="og:title" content="Pickle Nook, a town in Critterville"/.test(page), true);
+  const withMayor = (await (await post(town({ nameId: PICKLE, mayor: 102 }, 6, 900), bob)).json()).id;
+  const png = await fetch(`http://127.0.0.1:${PORT}/t/${withMayor}.png`), bytes = Buffer.from(await png.arrayBuffer());
+  expect('a town with a mayor has a picture', [png.status, png.headers.get('content-type'), bytes.subarray(1, 4).toString(), bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [200, 'image/png', 'PNG', 600, 315]);
+  expect('...and its link points at it', (await (await fetch(`http://127.0.0.1:${PORT}/t/${withMayor}`)).text()).includes(`og:image" content="https://critterville.town/t/${withMayor}.png`), true);
   expect('...and is still the game', page.includes('src/main.js') && page.includes('<base href="/">'), true);
   expect('a link to no town is just the game', /<meta property="og:title" content="Critterville"/.test(await (await fetch(`http://127.0.0.1:${PORT}/t/zzzzzz`)).text()), true);
   // staying signed in
