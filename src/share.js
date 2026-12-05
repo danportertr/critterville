@@ -176,7 +176,7 @@ export async function showTowns() {
   let towns;
   try { towns = (await (await fetch(`${API}/towns`)).json()).towns; } catch (e) { $lede.textContent = "Couldn't reach the towns page just now."; return; }
   if (!$lede.isConnected) return;   // closed while it was loading
-  $lede.textContent = towns.length ? 'Towns other people have shared. Visiting one never changes it, or yours.' : 'Nobody has shared a town yet. Yours could be the first: press share.';
+  $lede.textContent = towns.length ? 'Towns other people have shared.' : 'Nobody has shared a town yet. Yours could be the first: press share.';
   for (const t of towns) {
     const row = el('div', 'town'), text = el('div'), go = el('button', '', 'visit');
     if (t.mayor) row.append(portrait(t.mayor, 50, 54));
