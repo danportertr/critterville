@@ -13,6 +13,7 @@ import { drawCairn, drawMonument } from './sculpture.js';
 import { drawStageBack, drawStageFront } from './stage.js';
 import { drawPile } from './site.js';
 import { drawShroom, drawPuddle, drawKettle } from './wild.js';
+import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns } from './meadow.js';
 import { drawStrand, drawGlobes, litPoints, drawLightsLit, anchorOf, rgb } from './lights.js';
 import { drawPuffs } from '../puffs.js';
 import { drawShots } from '../activities/prank.js';
@@ -87,6 +88,9 @@ export function render() {
   if (S.picnic) drawPicnic(S.picnic);
   for (const r of S.rings) drawRing(r);
   for (const p of S.puddles) drawPuddle(p);
+  for (const s of S.sprigs) drawSprig(s);
+  for (const d of S.doodles) drawDoodle(d);
+  if (S.patch) drawPatch(S.patch);
 
   // Everything standing on the ground, back to front.
   const lit = new Set(S.critters.filter(c => c.hidden && c.home).map(c => c.home));
@@ -95,6 +99,13 @@ export function render() {
   if (S.fire) items.push([S.fire.y, sc.drawFire, fireLit]);
   if (built(S.fire)) items.push([S.fire.y + 1, drawKettle, fireLit]);
   for (const m of S.shrooms) items.push([m.y, drawShroom, m]);
+  if (S.well) items.push([S.well.y, drawWell, S.well]);
+  if (S.hive) items.push([S.hive.y, drawHive, S.hive]);
+  for (const v of S.veg) items.push([v.y, drawVeg, v]);
+  for (const b of S.brambles) items.push([b.y, drawBramble, b]);
+  for (const a of S.acorns) items.push([a.y, drawAcorn, a]);
+  if (S.nest && nestAt(S.nest)) items.push([nestAt(S.nest).t.y + 0.4, drawNest, S.nest]);
+  for (const h of S.houses) if (h.lantern && h.progress >= 1) items.push([h.y + 3, drawLantern, h]);
   if (S.ball) {   // (it may be stuck on a roof, thanks to the prankster)
     const b = S.ball, h = b.roof != null && S.houses[b.roof];
     if (h) { b.x = h.x - 26; b.y = h.y + 0.5; b.z = (wallTop(h) + HOUSE.roof * 0.45) * HOUSE.scale - 8; }
@@ -142,6 +153,7 @@ export function render() {
     for (const s of S.stones) glow(s.x, s.y - 8, 38 + Math.sin(S.now * 2 + s.seed) * 3, '255,244,170', 0.55 * n);   // fallen stars glow
     const bulbs = litPoints();   // string lights and globes
     for (const b of bulbs) glow(b.x, b.y, b.r * 5.5, rgb(b.c), 0.5 * n);
+    for (const l of litLanterns()) glow(l.x, l.y, 46, '255,214,120', 0.55 * n);
     ctx.globalCompositeOperation = 'source-over';
     drawLightsLit(ctx, bulbs, n);
     for (const h of lit) {

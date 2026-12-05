@@ -24,6 +24,7 @@ function walk(node) {
   if (!node || typeof node.type !== 'string') return;
   if (node.type === 'Literal' && typeof node.value === 'string') take(node.value);
   if (node.type === 'TemplateElement') take(node.value.cooked);
+  if (node.type === 'Property' && node.key.type === 'Identifier' && !node.computed) take(node.key.name);   // labels count too: some are used as text (a doodle's kind, say)
   for (const k in node) {
     const v = node[k];
     if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object' && k !== 'loc' && k !== 'range') walk(v);

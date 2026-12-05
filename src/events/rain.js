@@ -10,6 +10,7 @@ import { say, isFree } from '../sim/core.js';
 import { washAway } from '../activities/sculpture.js';
 import { news, outdoors } from '../talk.js';
 import { sproutShroom, leavePuddle } from '../activities/wild.js';
+import { washDoodles } from '../activities/meadow.js';
 
 const RAIN = 55, RAINBOW = 70, BANDS = ['#ff6e6e', '#ffab5c', '#ffe66d', '#8fe3a0', '#8fc7ff', '#b7a6ff'];
 const falling = e => clamp(e.t / 4, 0, 1) * clamp((RAIN - e.t) / 5, 0, 1);
@@ -20,7 +21,7 @@ export default {
   start() {
     for (const c of S.critters) if (isFree(c) && rand() < 0.6) say(c, pick(['rain!', 'oh!', 'drip']), 1.6);
     note('It started to rain.');
-    washAway();
+    washAway(); washDoodles();
     return { dur: RAIN + RAINBOW, sproutT: 3, sprouted: 0, wildT: 8 };
   },
   update(e, dt) {

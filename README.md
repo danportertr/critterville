@@ -28,6 +28,9 @@ The critters:
 - string a hammock between two trees, two houses, or a house and a tree, if a pair happens to be the right distance apart, and take turns lying in it
 - include one prankster, who now and then puts on a jester's hat and fills the pool with apples, paints a house in zigzags or zebra stripes, draws moustaches on statues, throws the ball onto a roof or changes the town's name; the others good-naturedly put it all right (the ball comes down when someone lobs apples at it)
 - go mushroom picking after rain (leaving the red spotty toadstools alone), jump in the puddles until they dry up, and have a cup of tea from the kettle by the fire
+- dig a well and fetch water from it, keep bees for honey, and grow pumpkins, turnips, radishes and carrots in a vegetable patch (now and then an enormous pumpkin)
+- pick blackberries off the brambles (it shows round the mouth), collect acorns, hunt for a four-leaf clover, and watch the bird's nest in one of the trees go from eggs to chicks
+- draw on the ground with chalk until the rain washes it off, and hang a lantern outside each house that lights at dusk
 - make themselves instruments (no two sound alike), make up tunes that become the town's songs (waltzes, jigs, marches, shuffles, rounds, lullabies, lopsided dances in five and seven, and more, each in its own scale and time), and play them in the evening, alone or together in parts, while the others listen and dance
 - gather at the campfire in the evening and go home to sleep at night, except for the one or two night owls, who set up a telescope, fish in the dark, follow fireflies, and sleep in
 

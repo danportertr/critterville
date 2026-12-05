@@ -33,7 +33,7 @@ function resize() {
   if (!oW || !S.critters.length) return;
   // Stretch the existing town to fit the new window.
   const fx = S.W / oW, fy = S.H / oH;
-  for (const o of [S.pond, S.pool, S.fire, S.ball, S.swing, S.tank, ...S.houses, ...S.trees, ...S.flowers, ...S.apples, ...S.arts, ...S.stones, ...S.rings, ...S.cairns, ...S.shrooms, ...S.puddles, S.monument, S.visitor, S.lostHat, S.theatre, ...S.critters].filter(Boolean)) { o.x *= fx; o.y *= fy; }
+  for (const o of [S.pond, S.pool, S.fire, S.ball, S.swing, S.tank, ...S.houses, ...S.trees, ...S.flowers, ...S.apples, ...S.arts, ...S.stones, ...S.rings, ...S.cairns, ...S.shrooms, ...S.puddles, S.well, S.hive, S.patch, ...S.veg, ...S.brambles, ...S.acorns, ...S.doodles, S.monument, S.visitor, S.lostHat, S.theatre, ...S.critters].filter(Boolean)) { o.x *= fx; o.y *= fy; }
   for (const c of S.critters) { c.tx *= fx; c.ty *= fy; if (c.bobx) { c.bobx *= fx; c.boby *= fy; } }
   if (S.pond) { S.pond.rx *= fx; S.pond.ry = S.pond.rx * 0.5; }
   if (S.stream) S.stream.pts = S.stream.pts.map(([x, y]) => [x * fx, y * fy]);
@@ -91,6 +91,6 @@ S.status = () => ({
   doing: S.critters.map(c => `${c.name}:${c.act}`).join(' '),
 });
 S.version = VERSION; S.checkVersion = checkForNewer; S.freshReload = freshReload;   // critterville.checkVersion() asks the server right now
-S.trigger = trigger;       // e.g. critterville.trigger('rain') | 'star' | 'wind' | 'ducks' | 'ring' | 'cart' | 'farewell' | 'adventure' | 'picnic' | 'rumour' | 'theatre' | 'balls' | 'lights'
+S.trigger = trigger;       // e.g. critterville.trigger('rain') | 'star' | 'wind' | 'ducks' | 'ring' | 'cart' | 'farewell' | 'adventure' | 'picnic' | 'rumour' | 'theatre' | 'balls' | 'lights' | 'mist' | 'frost'
 window.critterville = S;   // for poking around in the console
 boot();

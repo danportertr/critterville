@@ -126,6 +126,7 @@ export function drawCritter(c) {
     if (p.eyesClosed) line([[fx(ex - 1.6), fy(ey)], [fx(ex + 1.6), fy(ey + 0.4)]], sd + 11, 1.8, INK, 0.2);
     else dot(fx(ex) + jit(sd + 12, ex | 0, 0.2), fy(ey), 1.6);
   }
+  if (c.stained > S.clock) { ctx.globalAlpha = 0.5; dot(fx(2), fy(4), 3.4, '#9a5fc0'); dot(fx(8.5), fy(3), 2.4, '#9a5fc0'); ctx.globalAlpha = 1; }   // been at the blackberries
   const mouth = MOUTHS[p.mouth] || MOUTHS.smile, face = q => [fx(q[0]), fy(q[1])];
   if (mouth.round) blob(fx(mouth.round[0]), fy(mouth.round[1]), mouth.round[2], mouth.round[3], '#000', sd + 13, 7, 0.05, 0.2, 1);
   else {

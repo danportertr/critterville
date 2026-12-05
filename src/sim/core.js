@@ -108,6 +108,7 @@ export function step(c, dt, speed = c.speed) {
     ny = o.y + ey * k * o.ry + ty / tl * sgn * sp * 0.9;
   }
   if (Math.abs(dx) > 3) c.dir = dx > 0 ? 1 : -1;
+  if (!c.leaving && !c.luggage) nx = Math.max(-36, Math.min(S.W + 36, nx));   // going round something at the edge of the meadow: not right off the page
   c.x = nx; c.y = ny;
   return false;
 }

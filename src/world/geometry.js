@@ -62,6 +62,9 @@ export function rebuildObs() {
   if (S.visitor && S.visitor.state === 'open') S.obs.push({ x: S.visitor.x, y: S.visitor.y - 4, rx: 38, ry: 10 });
   if (S.theatre) S.obs.push({ x: S.theatre.x, y: S.theatre.y - 5, rx: 104, ry: 11 });
   if (S.tank) S.obs.push({ x: S.tank.x, y: S.tank.y - 3, rx: 38, ry: 9 });
+  if (S.well) S.obs.push({ x: S.well.x, y: S.well.y - 4, rx: 19, ry: 8 });
+  if (S.hive) S.obs.push({ x: S.hive.x, y: S.hive.y - 2, rx: 14, ry: 6 });
+  for (const b of S.brambles) S.obs.push({ x: b.x, y: b.y - 3, rx: 20, ry: 7 });
   for (const t of S.trees) S.obs.push({ x: t.x, y: t.y - 2, rx: 24 * t.size * (t.grow || 1), ry: 7 });
   for (const s of S.stones) S.obs.push({ x: s.x, y: s.y - 2, rx: 11, ry: 5 });
   for (const c of S.cairns) S.obs.push({ x: c.x, y: c.y - 2, rx: 12, ry: 5 });
@@ -93,6 +96,10 @@ function zones() {
   if (S.visitor) z.push({ x: S.visitor.x, y: S.visitor.y - 30, rx: 60, ry: 46 });
   if (S.theatre) z.push({ x: S.theatre.x, y: S.theatre.y - 16, rx: 118, ry: 104 });
   if (S.tank) z.push({ x: S.tank.x, y: S.tank.y - 30, rx: 46, ry: 42 });
+  if (S.well) z.push({ x: S.well.x, y: S.well.y - 24, rx: 30, ry: 38 });
+  if (S.hive) z.push({ x: S.hive.x, y: S.hive.y - 16, rx: 22, ry: 26 });
+  if (S.patch) z.push({ x: S.patch.x, y: S.patch.y, rx: 54, ry: 24 });
+  for (const b of S.brambles) z.push({ x: b.x, y: b.y - 12, rx: 26, ry: 20 });
   if (S.bridge) z.push({ x: S.bridge.x, y: S.bridge.y, rx: 44, ry: BRIDGE.reach + 30 });
   if (S.stream) for (let i = 0; i <= 24; i++) { const p = streamPoint(i / 24); z.push({ x: p.x, y: p.y, rx: 40, ry: STREAM_HALF + 18 }); }
   if (swing) z.push({ x: swing.x, y: swing.y - 55, rx: 100, ry: 70 });

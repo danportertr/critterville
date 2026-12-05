@@ -115,3 +115,5 @@ body.splash #hud, body.splash #hint, body.splash #log, body.splash > button, bod
 #menu-items #journal-btn.new, #menu-btn.new { opacity: 1; background: #a8dcf5; }
 #menu-btn.open { opacity: 1; background: #ffe66d; }
 body.splash #menu { display: none; }
+#menu-items > #journal-btn { margin-top: 9px; }   /* towns, share and new town sit together; the rest below them */
+#journal { z-index: 5; }   /* over the menu */

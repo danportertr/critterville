@@ -30,10 +30,11 @@ import { nightHooks } from '../sim/core.js';
 import { playgoer } from '../events/theatre.js';
 import { hangLights } from '../events/lights.js';
 import { forage, splash } from './wild.js';
+import { MEADOW } from './meadow.js';
 import { craft, perform, audience as musicAudience } from './music.js';
 import { prankster, cleanUp } from './prank.js';
 import { ring, keepy, bat, dribble, balance, juggle } from './ballgames.js';
 
-[wander, rest, chat, dance, fish, garden, forage, splash, snack, fruit, ball, build, campfire, sleep, swing, swim, art, admire, repaint, tidy, tank, hammock, respond, topiary, cairn, stargaze, ringDance, shop, story, findHat, picnicking, investigate, telescope, playgoer, monumentWork, craft, perform, musicAudience, prankster, cleanUp, ring, keepy, bat, dribble, balance, juggle, hangLights].forEach(register);
+[wander, rest, chat, dance, fish, garden, forage, splash, ...MEADOW, snack, fruit, ball, build, campfire, sleep, swing, swim, art, admire, repaint, tidy, tank, hammock, respond, topiary, cairn, stargaze, ringDance, shop, story, findHat, picnicking, investigate, telescope, playgoer, monumentWork, craft, perform, musicAudience, prankster, cleanUp, ring, keepy, bat, dribble, balance, juggle, hangLights].forEach(register);
 
 nightHooks.life = c => isNightOwl(c) && nightLife(c);
