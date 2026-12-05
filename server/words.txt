@@ -2571,7 +2571,6 @@ see
 seed
 seedling
 seeds
-seeing
 seems
 seen
 seeoff
@@ -3156,7 +3155,6 @@ visibilitychange
 visit
 visiting
 visitor
-visitors
 voice
 vx
 vy

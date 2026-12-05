@@ -142,7 +142,7 @@ function mayorFirst() {
 function showLink(url, heading, lede) {
   const again = () => showLink(url, heading, lede);
   const $b = openDialog(heading);
-  $b.append(el('p', '', lede));
+  if (lede) $b.append(el('p', '', lede));
   const row = el('div', 'row'), $in = el('input'), copy = el('button', 'main', 'copy link');
   $in.value = url; $in.readOnly = true; $in.addEventListener('focus', () => $in.select());
   copy.addEventListener('click', async () => {
@@ -198,7 +198,7 @@ async function share() {
   if (!res.ok) { closeDialog(); throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`); }
   const { id, updated, was, day } = await res.json();
   setShared(Date.now());
-  if (updated && was) showLink(linkTo(id), `${S.name} is up to date`, `${was.day === day ? 'Visitors now see the town as it is right now.' : `Visitors now see day ${day}. (They were seeing day ${was.day}.)`}`);
+  if (updated && was) showLink(linkTo(id), `${S.name} share updated to Day ${day}`, '');
   else showLink(linkTo(id), `${S.name} is shared!`, 'Send this link to anyone and they can drop in. It updates by itself about once a day.');
   log(updated ? `${S.name} is up to date on the towns page.` : `${S.name} is on the towns page.`);
 }
