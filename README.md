@@ -94,6 +94,7 @@ src/
   radio.js           the lofi radio button, and the sound on/off button
   audio.js           the synthesiser behind the critters' instruments
   share.js           sharing, the towns page, and visiting somebody else's town
+  menu.js            the corner menu that the buttons live in
   splash.js          the front door, for somebody without a town yet
   dialog.js          the pop-up used for picking names, signing in, and the towns list
   data/music.js      making up instruments and songs

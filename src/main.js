@@ -12,6 +12,7 @@ import './activities/index.js';
 import './input.js';
 import './radio.js';
 import './journalPanel.js';
+import './menu.js';
 import { startDiary } from './journal.js';
 import { trigger } from './events/index.js';
 import { VERSION } from './version.js';

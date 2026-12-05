@@ -103,3 +103,15 @@ body.visiting #towns-btn { bottom: 148px; }
 #splash #splash-new { background: #ffe66d; }
 #splash button:hover, #splash button:focus-visible { background: #ffd23f; }
 body.splash #hud, body.splash #hint, body.splash #log, body.splash > button, body.splash #radio { display: none; }
+
+/* The buttons live in one menu in the corner, which opens upwards. */
+#menu { position: fixed; right: 14px; bottom: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+#menu-items { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+#menu-items[hidden] { display: none; }
+#menu-items > button, #menu-items > #radio { position: static; }
+#menu-items > button, #menu-items #radio button { opacity: .85; background: #fffdf8; }
+#menu-items > button:hover, #menu-items #radio button:hover, #menu-items button:focus-visible { opacity: 1; background: #ffe66d; }
+#menu-items #radio-toggle.on { background: #ff8fc7; }
+#menu-items #journal-btn.new, #menu-btn.new { opacity: 1; background: #a8dcf5; }
+#menu-btn.open { opacity: 1; background: #ffe66d; }
+body.splash #menu { display: none; }
