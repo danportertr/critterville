@@ -9,6 +9,7 @@ import { note } from '../journal.js';
 import { say, isFree } from '../sim/core.js';
 import { washAway } from '../activities/sculpture.js';
 import { news, outdoors } from '../talk.js';
+import { sproutShroom, leavePuddle } from '../activities/wild.js';
 
 const RAIN = 55, RAINBOW = 70, BANDS = ['#ff6e6e', '#ffab5c', '#ffe66d', '#8fe3a0', '#8fc7ff', '#b7a6ff'];
 const falling = e => clamp(e.t / 4, 0, 1) * clamp((RAIN - e.t) / 5, 0, 1);
@@ -20,7 +21,7 @@ export default {
     for (const c of S.critters) if (isFree(c) && rand() < 0.6) say(c, pick(['rain!', 'oh!', 'drip']), 1.6);
     note('It started to rain.');
     washAway();
-    return { dur: RAIN + RAINBOW, sproutT: 3, sprouted: 0 };
+    return { dur: RAIN + RAINBOW, sproutT: 3, sprouted: 0, wildT: 8 };
   },
   update(e, dt) {
     if (e.t > RAIN) {
@@ -28,6 +29,7 @@ export default {
       return;
     }
     for (const t of S.trees) for (let i = 0; i < t.apples.length; i++) if (t.apples[i] < 1) t.apples[i] = Math.min(1, t.apples[i] + dt / 50);
+    if ((e.wildT -= dt) <= 0) { e.wildT = rand(5, 9); sproutShroom(); if (rand() < 0.7) sproutShroom(); leavePuddle(); }   // mushrooms under the trees, puddles in the open
     if ((e.sproutT -= dt) <= 0 && e.sprouted < 9) {
       e.sproutT = rand(3, 7); e.sprouted++;
       const p = freePoint(20);

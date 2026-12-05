@@ -160,6 +160,7 @@ bat
 bbb
 bbf
 bbff
+bcc
 bd
 bdee
 be
@@ -595,6 +596,7 @@ crumpetstead
 crumpetton
 crumpetville
 crumpetwick
+cup
 cursive
 curtain
 curtains
@@ -690,6 +692,7 @@ dolu
 dombo
 domi
 domo
+don
 done
 donk
 dons
@@ -945,6 +948,7 @@ follow
 food
 foot
 for
+forage
 ford
 forearm
 forest
@@ -1282,6 +1286,7 @@ journeys
 jpeg
 js
 juggle
+jumped
 jumping
 juniper
 juniperbrook
@@ -1571,6 +1576,7 @@ mit
 mix
 mixo
 mizu
+mmm
 mo
 mob
 moble
@@ -1893,6 +1899,7 @@ pebblestead
 pebbleton
 pebbleville
 pebblewick
+peer
 pentmaj
 pentmin
 people
@@ -1920,6 +1927,7 @@ pib
 pible
 pibo
 pick
+picking
 pickle
 picklebrook
 picklebury
@@ -2416,6 +2424,7 @@ splattered
 splonk
 spots
 spotted
+spotty
 spread
 springs
 square
@@ -2569,6 +2578,7 @@ tasting
 tat
 tax
 tazu
+tea
 tee
 teeth
 telescope

@@ -12,6 +12,7 @@ import { drawCart, drawBalloon, drawHat } from './cart.js';
 import { drawCairn, drawMonument } from './sculpture.js';
 import { drawStageBack, drawStageFront } from './stage.js';
 import { drawPile } from './site.js';
+import { drawShroom, drawPuddle, drawKettle } from './wild.js';
 import { drawStrand, drawGlobes, litPoints, drawLightsLit, anchorOf, rgb } from './lights.js';
 import { drawPuffs } from '../puffs.js';
 import { drawShots } from '../activities/prank.js';
@@ -85,12 +86,15 @@ export function render() {
   if (S.ducks) drawDucks();
   if (S.picnic) drawPicnic(S.picnic);
   for (const r of S.rings) drawRing(r);
+  for (const p of S.puddles) drawPuddle(p);
 
   // Everything standing on the ground, back to front.
   const lit = new Set(S.critters.filter(c => c.hidden && c.home).map(c => c.home));
   const fireLit = clamp(Math.max(n, p < 0.9 ? smoothstep(0.58, 0.64, p) : 0), 0, 1);
   const items = [];
   if (S.fire) items.push([S.fire.y, sc.drawFire, fireLit]);
+  if (built(S.fire)) items.push([S.fire.y + 1, drawKettle, fireLit]);
+  for (const m of S.shrooms) items.push([m.y, drawShroom, m]);
   if (S.ball) {   // (it may be stuck on a roof, thanks to the prankster)
     const b = S.ball, h = b.roof != null && S.houses[b.roof];
     if (h) { b.x = h.x - 26; b.y = h.y + 0.5; b.z = (wallTop(h) + HOUSE.roof * 0.45) * HOUSE.scale - 8; }

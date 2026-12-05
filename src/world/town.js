@@ -126,7 +126,7 @@ export function scatterDecor() {
 export function newTown(nameId = someNameIds(1)[0]) {
   const name = townName(nameId);
   const { W, H } = S;
-  Object.assign(S, { critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], pond: null, stream: null, bridge: null, pool: null, swing: null, tank: null, event: null, nextEvent: 0, wind: 0, stones: [], rings: [], ducks: null, hammocks: [], visitor: null, puffs: [], shots: [], extraBalls: [], ballGames: [], games: [], stageDay: 0, lights: null, floaters: [], recent: null, cairns: [], monument: null, away: [], news: [], newsId: 0, mail: [], lostHat: null, picnic: null, rumour: null, theatre: null, songs: [], songId: 0, plays: [], band: null, nameId, silly: null, name, townName: name, fixing: false });
+  Object.assign(S, { critters: [], houses: [], trees: [], flowers: [], apples: [], arts: [], pond: null, stream: null, bridge: null, pool: null, swing: null, tank: null, event: null, nextEvent: 0, wind: 0, stones: [], rings: [], ducks: null, hammocks: [], visitor: null, puffs: [], shots: [], extraBalls: [], ballGames: [], games: [], shrooms: [], puddles: [], stageDay: 0, lights: null, floaters: [], recent: null, cairns: [], monument: null, away: [], news: [], newsId: 0, mail: [], lostHat: null, picnic: null, rumour: null, theatre: null, songs: [], songId: 0, plays: [], band: null, nameId, silly: null, name, townName: name, fixing: false });
   setTownName(name);
   S.journal = newJournal();
   S.clock = DAY_LEN * 0.08;

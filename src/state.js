@@ -12,6 +12,7 @@ export const S = {
   name: 'Critterville',            // ...and those two looked up: the real name,
   townName: 'Critterville',        // and what the corner says
   plays: [],                       // playbills of plays that have been put on: {title, day, cast, twist, ending}
+  shrooms: [], puddles: [],        // mushrooms, toadstools and puddles: what the rain leaves (activities/wild.js)
   songs: [], songId: 0, band: null, // the town's tunes, and whoever is playing right now (activities/music.js)
   sound: true,                     // may the critters' instruments be heard?
   news: [], newsId: 0,             // what there is to talk about (talk.js)

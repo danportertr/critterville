@@ -11,6 +11,7 @@ const KINDS = {
   chips: { n: 3, colors: ['#c6c8d2', '#aeb1bd'], r: [1.4, 2.4], up: [50, 110], out: 60, g: 380, life: 0.6 },
   paint: { n: 2, colors: null, r: [1.2, 2], up: [0, 20], out: 14, g: 200, life: 0.5 },
   note: { n: 1, colors: ['#000'], r: [1, 1], up: [26, 40], out: 10, g: -6, life: 1.4, glyph: '♪' },          // drifts up off an instrument
+  water: { n: 6, colors: ['#8fd3ff', '#c4e6fb', '#7fb8e6'], r: [1.6, 2.8], up: [90, 170], out: 60, g: 520, life: 0.6 },   // out of a puddle
   confetti: { n: 16, colors: ['#ff8fc7', '#ffe66d', '#8fd3ff', '#b7a6ff', '#8fe3b0', '#ff8f8f'], r: [1.6, 2.6], up: [120, 240], out: 110, g: 300, life: 1.6 },
 };
 /** Throw up a puff of `kind` at (x, y). `dir` biases which way it flies; `color` overrides the usual colours. */

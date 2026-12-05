@@ -24,6 +24,7 @@ import { updateBallGames } from '../activities/ballgames.js';
 import { updateLights } from '../events/lights.js';
 import { DAY_LEN } from '../config.js';
 import { planHammock, between, shape as hangHammock } from '../activities/hammock.js';
+import { updateWild } from '../activities/wild.js';
 
 let lastPhase = null, townT = 0, arriveT = 45, saveT = 15, nextAddon = 0;
 
@@ -132,7 +133,7 @@ export function updateWorld(dt) {
   for (const h of S.hammocks) hangHammock(h);
   for (const b of [S.ball, ...S.extraBalls]) updateBall(b, dt);
   updateBallGames(dt);
-  updateLights();
+  updateLights(); updateWild(dt);
 
   if (S.swing) for (const seat of S.swing.seats) {
     const going = seat.user && seat.user.act === 'swing';

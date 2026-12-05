@@ -14,7 +14,7 @@ import { hydrate, makeSwing, makeBall, assignHomes, scatterDecor } from './town.
 /** Everything worth keeping about the town, as plain data. */
 export function snapshot() {
   return {
-      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, nameId: S.nameId, silly: S.silly, pranked: S.pranked, songs: S.songs, songId: S.songId, plays: S.plays, games: S.games,
+      v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, nameId: S.nameId, silly: S.silly, pranked: S.pranked, songs: S.songs, songId: S.songId, shrooms: S.shrooms.filter(m => m.dying === undefined).map(m => ({ ...m, claimed: false })), puddles: S.puddles, plays: S.plays, games: S.games,
       lights: S.lights && { ...S.lights, strands: S.lights.strands.map(s => ({ ...s, busy: false })), globes: S.lights.globes.map(g => ({ ...g, busy: false })) },
       theatre: S.theatre && { kind: 'stage', x: S.theatre.x, y: S.theatre.y, seed: S.theatre.seed, progress: S.theatre.progress, phase: S.theatre.phase === 'show' ? 'ready' : S.theatre.phase, wait: 8 }, news: S.news, newsId: S.newsId, mail: S.mail, rumour: S.rumour,
       lostHat: S.lostHat && { ...S.lostHat, taken: null, held: false }, cairns: S.cairns, monument: S.monument, recent: S.recent, lastCart: S.lastCart,
@@ -70,6 +70,7 @@ export function restore(d) {
   S.nameId = isNameId(d.nameId) ? d.nameId : nameIdOf(d.name); S.silly = Number.isInteger(d.silly) ? d.silly : null;   // numbers only: the names themselves are looked up
   S.name = townName(S.nameId); S.townName = signText(S.nameId, S.silly); setTownName(S.townName); S.pranked = d.pranked || null; S.fixing = false;
   S.games = d.games || []; S.extraBalls = []; S.ballGames = [];
+  S.shrooms = (d.shrooms || []).map(mv); S.puddles = (d.puddles || []).map(mv);
   S.lights = d.lights && d.lights.strands && d.lights.globes ? d.lights : null;   // (events/lights.js drops any whose tree or house has gone)
   S.plays = d.plays || [];
   S.songs = d.songs || []; S.songId = d.songId || 0; S.band = null;
