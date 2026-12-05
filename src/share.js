@@ -188,19 +188,19 @@ async function share() {
   let who = await signIn();
   if (!who) return;
   const began = Date.now();
-  openDialog('Sharing…').append(el('p', 'lede', `Sharing ${S.name}…`));
+  openDialog(S.name).append(el('p', '', 'Sharing…'));
   let res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   if (res.status === 401 && stored()) {   // the remembered sign-in has run out (or was signed out elsewhere): ask once more
     forget(); who = await signIn();
     if (!who) return;
-    openDialog('Sharing…').append(el('p', 'lede', `Sharing ${S.name}…`));
+    openDialog(S.name).append(el('p', '', 'Sharing…'));
     res = await fetch(`${API}/towns`, { method: 'POST', headers: { Authorization: who }, body: await encodeTown(snapshot()) });
   }
   if (!res.ok) { closeDialog(); throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`); }
   const { id, updated, was, day } = await res.json();
   await new Promise(done => setTimeout(done, Math.max(0, 700 - (Date.now() - began))));   // (leave "Sharing…" up for a beat, so it's plain that something happened)
   setShared(Date.now());
-  if (updated && was) showLink(linkTo(id), `Shared town updated to Day ${day}`, '');
+  if (updated && was) showLink(linkTo(id), S.name, `Shared town updated to Day ${day}`);
   else showLink(linkTo(id), `${S.name} is shared!`, 'Send this link to anyone and they can drop in. It updates by itself about once a day.');
   log(updated ? `${S.name} is up to date on the towns page.` : `${S.name} is on the towns page.`);
 }
