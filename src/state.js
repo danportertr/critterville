@@ -13,6 +13,7 @@ export const S = {
   name: 'Critterville',            // ...and those two looked up: the real name,
   townName: 'Critterville',        // and what the corner says
   plays: [],                       // playbills of plays that have been put on: {title, day, cast, twist, ending}
+  kettleDay: 0, teaHerb: null, pouring: null,   // the kettle: the day it was last filled, what herb went in, who has it (activities/tea.js)
   mill: null, burrow: null, squirrel: null,   // see activities/more.js
   well: null, hive: null, patch: null, veg: [], brambles: [], acorns: [], nest: null, doodles: [], sprigs: [],   // see activities/meadow.js
   shrooms: [], puddles: [],        // mushrooms, toadstools and puddles: what the rain leaves (activities/wild.js)

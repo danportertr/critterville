@@ -18,6 +18,7 @@ import { findSpot, rebuildObs } from '../world/geometry.js';
 import { goTo, setAct, say, tick, isFree } from '../sim/core.js';
 import { line, blob } from '../draw/primitives.js';
 import { herbsAt, gateAt } from '../draw/meadow.js';
+import { herbPicked } from './tea.js';
 
 const face = (c, o) => { c.dir = o.x > c.x ? 1 : -1; };
 const onceADay = (key, yes, no) => { if (S[key] !== dayNum()) { S[key] = dayNum(); yes(); } else if (no) no(); };
@@ -92,7 +93,7 @@ export const herbs = {
   },
   states: {
     herbsing: { mood: 'small', update(c, dt) { tick(c, dt); }, finish: herbPot.finish, pose: kneel },
-    snipping: { mood: 'small', update(c, dt) { tick(c, dt); }, finish(c) { say(c, pick(['mint for the tea', 'a bit of thyme', 'smells lovely', 'sage']), 1.6); }, pose: kneel },
+    snipping: { mood: 'small', update(c, dt) { tick(c, dt); }, finish(c) { say(c, `${herbPicked()} for the tea`, 1.6); }, pose: kneel },
   },
 };
 export const gate = {

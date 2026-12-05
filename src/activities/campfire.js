@@ -1,12 +1,15 @@
 // Gather round the fire in the evening. Night owls stay up by it for a while.
 import { S, isEvening, built } from '../state.js';
-import { TAU, rand, pick } from '../util.js';
-import { goTo, setAct, say } from '../sim/core.js';
+import { TAU, rand } from '../util.js';
+import { goTo, setAct } from '../sim/core.js';
+import { noTea, kettleFull, wantsPouring, startPouring } from './tea.js';
 import { blob } from '../draw/primitives.js';
 
 function sit(c, lo, hi) {
   const f = S.fire, a = rand(TAU);
-  goTo(c, f.x + Math.cos(a) * rand(44, 60), f.y + Math.sin(a) * rand(20, 30), () => { c.dir = f.x > c.x ? 1 : -1; c.tea = rand() < 0.6; setAct(c, 'warm', rand(lo, hi)); if (c.tea && rand() < 0.3) say(c, pick(['tea!', 'a nice cup of tea', 'mmm, tea']), 1.5); });
+  goTo(c, f.x + Math.cos(a) * rand(44, 60), f.y + Math.sin(a) * rand(20, 30), () => {
+    if (wantsPouring()) return startPouring(c);   // somebody's already sat there with no tea: see to that first
+    c.dir = f.x > c.x ? 1 : -1; c.tea = false; setAct(c, 'warm', rand(lo, hi) + (kettleFull() ? 9 : 0)); noTea(c); });   // (cups come round with the kettle: see activities/tea.js)
 }
 
 export default {

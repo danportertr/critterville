@@ -228,7 +228,7 @@ export function drawBurrow(b) {
 
 /** Where a house's pot of herbs sits (the other side from the lantern), and where its gate stands. */
 export const herbsAt = h => ({ x: h.x - (HOUSE.w / 2 + 10) * HOUSE.scale, y: h.y + 4 });
-export const gateAt = h => ({ x: h.x, y: h.y + 34 });
+export const gateAt = h => ({ x: h.x, y: Math.min(h.y + 34, S.H - 10) });
 export function drawHerbs(h) {
   const p = herbsAt(h), sd = h.seed + 400;
   ctx.save(); ctx.translate(p.x, p.y);

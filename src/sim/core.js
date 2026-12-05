@@ -35,7 +35,7 @@ export function register(activity) {
 
 export function say(c, text, t = 1.5) { c.bubble = { text, t }; }
 export function setAct(c, act, t) { c.act = act; c.t = t; }
-export function goTo(c, x, y, then) { if (c.act !== 'walk') c.v = 0; c.walk = c.nextWalk || 'stroll'; c.nextWalk = null; c.act = 'walk'; c.tx = x; c.ty = y; c.then = then || null; c.walkT = 0; c.path = null; c.jump = null; }
+export function goTo(c, x, y, then) { if (c.act !== 'walk') c.v = 0; c.walk = c.nextWalk || 'stroll'; c.nextWalk = null; c.act = 'walk'; c.tx = x; c.ty = c.leaving || c.luggage ? y : Math.min(y, S.H - 6); c.then = then || null;   /* (nothing to do is ever below the bottom of the page) */ c.walkT = 0; c.path = null; c.jump = null; }
 // (c.carry, if set, is a function that draws whatever the critter is carrying as it walks.)
 
 // How a critter walks depends on where it's off to. An activity can set

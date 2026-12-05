@@ -13,6 +13,7 @@ import { drawCairn, drawMonument } from './sculpture.js';
 import { drawStageBack, drawStageFront } from './stage.js';
 import { drawPile } from './site.js';
 import { drawShroom, drawPuddle, drawKettle } from './wild.js';
+import { kettleFull } from '../activities/tea.js';
 import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns, drawMill, drawSquirrel, drawBurrow, drawHerbs, drawGate, drawPath } from './meadow.js';
 import { drawStrand, drawGlobes, litPoints, drawLightsLit, anchorOf, rgb } from './lights.js';
 import { drawPuffs } from '../puffs.js';
@@ -98,7 +99,7 @@ export function render() {
   const fireLit = clamp(Math.max(n, p < 0.9 ? smoothstep(0.58, 0.64, p) : 0), 0, 1);
   const items = [];
   if (S.fire) items.push([S.fire.y, sc.drawFire, fireLit]);
-  if (built(S.fire)) items.push([S.fire.y + 1, drawKettle, fireLit]);
+  if (built(S.fire) && !S.pouring) items.push([S.fire.y + 1, drawKettle, kettleFull() ? fireLit : 0]);   // (no water, no steam; and it's not on its stone while somebody is taking it round)
   for (const m of S.shrooms) items.push([m.y, drawShroom, m]);
   if (S.mill) items.push([S.mill.y, drawMill, S.mill]);
   if (S.burrow) items.push([S.burrow.y, drawBurrow, S.burrow]);
