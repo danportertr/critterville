@@ -289,6 +289,7 @@ export function drawRabbit(r) {
   const sd = 88, hop = r.moving ? Math.abs(Math.sin(S.now * 11)) * 7 : 0;
   ctx.save(); ctx.translate(r.x, r.y - hop); ctx.scale(r.dir, 1);
   shade(9, 3);
+  if (r.alert) ctx.rotate(-0.42);   // sat up on its haunches, having a look round
   blob(-6, -5, 3, 3, '#fff', sd, 6, 0.05, 0.2, 1.6);                       // tail
   blob(0, -6, 8.5, 6.5, '#e9dccb', sd + 1, 9, 0.05, 0.3, 2);
   for (const x of [4, 8]) blob(x, -19, 2, 6.5, '#e9dccb', sd + 2 + x, 7, 0.05, 0.2, 1.8);

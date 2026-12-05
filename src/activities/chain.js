@@ -224,10 +224,25 @@ export function updateChain(dt) {
   else if (r) {
     const to = r.phase === 'out' ? r.veg : r.phase === 'follow' ? { x: r.who.x - r.who.dir * 26, y: r.who.y + 4 } : r.phase === 'back' ? b : null;
     if (to) {
-      const d = Math.hypot(to.x - r.x, to.y - r.y), sp = (r.phase === 'back' && r.chased ? 150 : 70) * dt;
-      r.moving = d > 4; if (r.moving) { r.dir = to.x > r.x ? 1 : -1; r.x += (to.x - r.x) / d * Math.min(sp, d); r.y += (to.y - r.y) / d * Math.min(sp, d); }
-      if (!r.moving && r.phase === 'out') { r.phase = 'nibble'; r.nibbling = true; r.t = rand(5, 8); }
-      else if (!r.moving && r.phase === 'back') S.rabbit = null;
+      // Rabbits don't walk in straight lines. It goes a few hops at a time, never quite at what it's heading for,
+      // and stops in between to sit up and look about. (Being chased, it just bolts, jinking from side to side.)
+      const d = Math.hypot(to.x - r.x, to.y - r.y), fleeing = r.phase === 'back' && r.chased, arrived = d <= 5;
+      r.alert = false;
+      if (arrived) r.moving = false;
+      else if ((r.pause || 0) > 0 && !fleeing) { r.pause -= dt; r.moving = false; r.alert = r.pause > 0.7; }
+      else {
+        if (!((r.burst || 0) > 0)) {   // pick where this little run of hops is going
+          const off = fleeing ? rand(-0.5, 0.5) : rand(-0.95, 0.95) * clamp(d / 110, 0.15, 1);   // (it straightens up as it gets close)
+          r.aim = Math.atan2(to.y - r.y, to.x - r.x) + off;
+          r.burst = fleeing ? rand(0.2, 0.4) : rand(0.35, 0.9);
+        }
+        const sp = (fleeing ? 170 : 85) * dt, step = Math.min(sp, d);
+        r.x = clamp(r.x + Math.cos(r.aim) * step, 8, S.W - 8); r.y = clamp(r.y + Math.sin(r.aim) * step, 60, S.H - 6);
+        r.dir = Math.cos(r.aim) >= 0 ? 1 : -1; r.moving = true;
+        if ((r.burst -= dt) <= 0 && !fleeing) r.pause = rand() < 0.3 ? rand(1, 2.2) : rand(0.15, 0.6);
+      }
+      if (arrived && r.phase === 'out') { r.phase = 'nibble'; r.nibbling = true; r.t = rand(5, 8); }
+      else if (arrived && r.phase === 'back') S.rabbit = null;
       else if (r.phase === 'follow' && ((r.t -= dt) <= 0 || !S.critters.includes(r.who) || r.who.hidden)) r.phase = 'back';
     } else if (r.phase === 'nibble') {
       if (S.veg.includes(r.veg)) r.veg.age = Math.max(0, r.veg.age - dt * 18);   // it sets the vegetable back a bit
