@@ -1,0 +1,20 @@
+# /etc/systemd/system/critterville-api.service
+[Unit]
+Description=Critterville shared towns
+After=network.target
+
+[Service]
+User=dan-claude
+Environment=PORT=8418 TOWNS_DIR=/var/lib/critterville/towns
+ExecStart=/usr/bin/node /srv/critterville-api/towns.mjs
+Restart=always
+RestartSec=3
+MemoryMax=150M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/critterville
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

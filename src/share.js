@@ -1,7 +1,9 @@
-// Sharing: "share" makes a link with the whole town packed into it (after the
-// #), so there's no server involved and nothing is uploaded anywhere. Whoever
-// opens the link visits a copy of the town as it was at that moment, which
-// then carries on by itself while they watch. Their own town is left alone.
+// Sharing: "share" packs the town up, leaves it with the little server at
+// critterville.town (server/towns.mjs) and gets a short link back, like
+// critterville.town/#t=k3x9pq. Whoever opens the link visits a copy of the
+// town as it was at that moment, which then carries on by itself while they
+// watch. Their own town is left alone. If the server can't be reached, the
+// link carries the whole town instead (much longer, but it needs nobody).
 import { S, dayNum } from './state.js';
 import { snapshot, hasSave } from './world/save.js';
 import { log } from './ui.js';
@@ -27,12 +29,27 @@ export async function decodeTown(text) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-const linked = () => typeof location.hash === 'string' && (/[#&]town=([\w-]+)/.exec(location.hash) || [])[1];
-/** Did this page open from somebody's share link? */
-export const hasLink = () => !!linked();
+// Where shared towns are kept. (Run from anywhere else, e.g. a dev server, it still talks to the real one.)
+const SITE = 'https://critterville.town';
+const API = typeof location.hostname === 'string' && /(^|\.)critterville\.town$/.test(location.hostname) ? '/api' : `${SITE}/api`;
+/** Leave the town with the server; returns a short link to it. */
+async function upload(packed) {
+  const res = await fetch(`${API}/towns`, { method: 'POST', body: packed });
+  if (!res.ok) throw new Error(`the server said ${res.status}`);
+  return `${SITE}/#t=${(await res.json()).id}`;
+}
+
+const inHash = name => typeof location.hash === 'string' && (new RegExp(`[#&]${name}=([\\w-]+)`).exec(location.hash) || [])[1];
+/** Did this page open from somebody's share link? (#t=... is a short one, #town=... carries the whole town.) */
+export const hasLink = () => !!(inHash('t') || inHash('town'));
 /** The town in the link, or null if it can't be read. */
 export async function readLink() {
-  try { return await decodeTown(linked()); } catch (e) { return null; }
+  try {
+    const id = inHash('t');
+    if (!id) return await decodeTown(inHash('town'));
+    const res = await fetch(`${API}/towns/${id}`);
+    return res.ok ? await decodeTown((await res.text()).trim()) : null;
+  } catch (e) { return null; }
 }
 
 const $share = document.getElementById('share-btn'), $visiting = document.getElementById('visiting');
@@ -41,7 +58,10 @@ if ($share) {
   $share.hidden = !can;
   $share.addEventListener('click', async () => {
     try {
-      const url = `${location.origin}${location.pathname}#town=${await encodeTown(snapshot())}`;
+      const packed = await encodeTown(snapshot());
+      let url;
+      try { url = await upload(packed); }
+      catch (e) { url = `${location.origin}${location.pathname}#town=${packed}`; }   // no server just now: the long way
       if (navigator.share) {
         try { await navigator.share({ title: S.townName, text: `Come and visit my town (day ${dayNum()})`, url }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }   // closed the share sheet: fine. Anything else: fall back to copying

@@ -32,7 +32,7 @@ The critters:
 
 Every day or three something rare happens that leaves the town a little different: a shower brings up flowers (and a rainbow), a shooting star lands and stays as a glowing stone, a windy spell leaves a seedling that grows into a new tree, a duck family moves onto the water, a ring of mushrooms appears and everyone dances in it, or a bag of extra balls turns up for a day. Sometimes they string up lights for a few days (strands between trees and houses, glass globes in the branches) that glow at night, and then take them down again. Every few days they build a stage and put on a play about something that really happened in town, with a twist added (a dragon, a ghost, a duel), in costume, in front of everyone; then they take the stage down again. Now and then there's a picnic, a hat blows away and gets brought back, a postcard arrives from someone who left, or a rumour goes round about something big in the water. Sometimes a traveller wheels a cart into town for a few days: a hatmaker (critters keep their hats), a balloon seller, or an ice cream cart.
 
-You can tap a critter to say hi, tap a house to see who lives there, tap a painting to see it up close, or tap the ground to drop a snack. There's also a little ♪ radio button that plays internet radio (the critters dance more when it's on). There are twenty stations to flick through with the ‹ › buttons, from lofi and jazzhop to rain and birdsong; they're listed in `src/config.js`. The town is saved in your browser, so it's still there when you come back. The **share** button makes a link you can send to somebody: the whole town is packed into the link itself (nothing is uploaded anywhere), and whoever opens it visits a copy of your town as it was at that moment, without disturbing their own.
+You can tap a critter to say hi, tap a house to see who lives there, tap a painting to see it up close, or tap the ground to drop a snack. There's also a little ♪ radio button that plays internet radio (the critters dance more when it's on). There are twenty stations to flick through with the ‹ › buttons, from lofi and jazzhop to rain and birdsong; they're listed in `src/config.js`. The town is saved in your browser, so it's still there when you come back. The **share** button makes a short link you can send to somebody (like `critterville.town/#t=k3x9pq`): a packed-up copy of the town is left with the little server in `server/`, and whoever opens the link visits your town as it was at that moment, without disturbing their own. Shared towns are forgotten 90 days after anyone last opened them. If the server can't be reached, the link carries the whole town instead, which is much longer but needs nobody.
 
 ## Which build am I looking at?
 
@@ -139,3 +139,9 @@ export default {
 ```
 
 Register it in `src/activities/index.js` and critters will start doing it. The hooks are documented at the top of `src/sim/core.js`.
+
+## The server
+
+The game is plain files and runs anywhere. The one thing that needs a server is short share links: `server/towns.mjs` is a small Node program (no packages) that keeps each shared town as a file and hands back a six-letter name for it. On critterville.town it runs as a systemd service (`server/critterville-api.service`) behind Apache (`server/apache.conf`), which also serves the game's files.
+
+`./deploy.sh` copies the game to the server; `./deploy.sh api` also updates the towns service and restarts it.

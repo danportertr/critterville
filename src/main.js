@@ -73,7 +73,7 @@ function home() {
 function visit(town) {
   let ok = false;
   try { ok = !!town && restore(town); } catch (e) { console.error(e); }
-  if (!ok) { home(); log("That link's town couldn't be opened (the link may have been cut short), so this is yours."); return; }
+  if (!ok) { home(); log("That link's town couldn't be opened (it may be an old link), so this is yours."); return; }
   S.visiting = true; showVisiting();
   log(`You're visiting a friend's town, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
   requestAnimationFrame(frame);
