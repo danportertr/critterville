@@ -62,6 +62,7 @@ export function rebuildObs() {
   if (S.visitor && S.visitor.state === 'open') S.obs.push({ x: S.visitor.x, y: S.visitor.y - 4, rx: 38, ry: 10 });
   if (S.theatre) S.obs.push({ x: S.theatre.x, y: S.theatre.y - 5, rx: 104, ry: 11 });
   if (S.tank) S.obs.push({ x: S.tank.x, y: S.tank.y - 3, rx: 38, ry: 9 });
+  if (S.mill) S.obs.push({ x: S.mill.x, y: S.mill.y - 4, rx: 27, ry: 9 });
   if (S.well) S.obs.push({ x: S.well.x, y: S.well.y - 4, rx: 19, ry: 8 });
   if (S.hive) S.obs.push({ x: S.hive.x, y: S.hive.y - 2, rx: 14, ry: 6 });
   for (const b of S.brambles) S.obs.push({ x: b.x, y: b.y - 3, rx: 20, ry: 7 });
@@ -96,6 +97,8 @@ function zones() {
   if (S.visitor) z.push({ x: S.visitor.x, y: S.visitor.y - 30, rx: 60, ry: 46 });
   if (S.theatre) z.push({ x: S.theatre.x, y: S.theatre.y - 16, rx: 118, ry: 104 });
   if (S.tank) z.push({ x: S.tank.x, y: S.tank.y - 30, rx: 46, ry: 42 });
+  if (S.mill) z.push({ x: S.mill.x, y: S.mill.y - 46, rx: 40, ry: 60 });
+  if (S.burrow) z.push({ x: S.burrow.x, y: S.burrow.y - 6, rx: 20, ry: 14 });
   if (S.well) z.push({ x: S.well.x, y: S.well.y - 24, rx: 30, ry: 38 });
   if (S.hive) z.push({ x: S.hive.x, y: S.hive.y - 16, rx: 22, ry: 26 });
   if (S.patch) z.push({ x: S.patch.x, y: S.patch.y, rx: 54, ry: 24 });

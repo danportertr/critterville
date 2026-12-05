@@ -172,3 +172,91 @@ export function drawLantern(h) {
 }
 /** The lanterns that are alight, for the glow at night. */
 export const litLanterns = () => S.houses.filter(h => h.lantern && h.progress >= 1).map(h => { const p = lanternAt(h); return { x: p.x - 8, y: p.y - 25 }; });
+
+// ---- the second lot: the windmill, a squirrel, a rabbit, herb pots, ribbons, paths and gates ----
+
+/** The windmill. Its sails turn all the time, and faster in a wind (m.spin is kept turning by activities/more.js). */
+export function drawMill(m) {
+  const g = m.progress, sd = m.seed;
+  ctx.save(); ctx.translate(m.x, m.y);
+  shade(30, 6);
+  const top = -20 - 70 * clamp(g / 0.7, 0, 1);
+  box([[-22, 0], [22, 0], [14, top], [-14, top]], '#fff3d6', sd, 0.7);
+  if (g > 0.3) { box([[-6, 0], [6, 0], [6, -18], [-6, -18]], WOOD, sd + 1, 0.4, 2.2); dot(3, -9, 1.3); }
+  if (g > 0.5) blob(0, -46, 5, 6, '#8fd3ff', sd + 2, 8, 0.05, 0.2, 2.2);
+  if (g > 0.7) box([[-17, top], [17, top], [0, top - 22]], '#ee9450', sd + 3, 0.6);
+  if (g > 0.85) {
+    ctx.translate(0, top - 4); ctx.rotate(m.spin || 0);
+    for (let i = 0; i < 4; i++) {
+      ctx.rotate(Math.PI / 2);
+      line([[0, 0], [0, -46]], sd + 10 + i, 3);
+      if (g >= 1) box([[2, -12], [14, -12], [14, -44], [2, -44]], '#fffdf8', sd + 20 + i, 0.4, 2);
+    }
+    dot(0, 0, 4);
+  }
+  ctx.restore();
+}
+
+/** The squirrel: small, brown, and usually leaving with an acorn. */
+export function drawSquirrel(q) {
+  const sd = 77, d = q.dir;
+  ctx.save(); ctx.translate(q.x, q.y - (q.up || 0) - Math.abs(Math.sin(S.now * 14)) * (q.moving ? 3 : 0)); ctx.scale(d, 1);
+  smooth(blobPts(-8, -9, 5, 8, 8, sd, 0.12, 0.4), true); ctx.fillStyle = '#c98a4a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();   // the tail
+  blob(0, -4, 6, 4.5, '#b9773a', sd + 1, 8, 0.06, 0.3, 2);
+  blob(6, -8, 3.6, 3.4, '#b9773a', sd + 2, 7, 0.06, 0.2, 2);
+  dot(7.4, -8.6, 0.9);
+  if (q.has) { dot(9.5, -5, 2.4); dot(9.5, -5, 1.6, '#c9966b'); }
+  ctx.restore();
+}
+
+/** The burrow, and whoever lives in it having a look round. */
+export function drawBurrow(b) {
+  const sd = b.seed, up = clamp(b.up || 0, 0, 1);
+  ctx.save(); ctx.translate(b.x, b.y);
+  blob(0, -2, 13, 4, '#c9a27a', sd, 9, 0.1, 0.3, 2);
+  if (up > 0.02) {
+    ctx.save(); ctx.beginPath(); ctx.rect(-14, -40, 28, 39); ctx.clip(); ctx.translate(0, (1 - up) * 22);
+    for (const x of [-3, 3]) blob(x, -24, 2.2, 7, '#e9dccb', sd + 2 + x, 7, 0.05, 0.2, 2);
+    blob(0, -11, 7, 7.5, '#e9dccb', sd + 5, 9, 0.05, 0.3, 2);
+    dot(-2.6, -12, 1); dot(2.6, -12, 1); dot(0, -9, 1.1, '#ff8fa8');
+    ctx.restore();
+  }
+  blob(0, 0, 10, 3.2, '#3b2a1a', sd + 1, 9, 0.06, 0.2, 1.6);
+  ctx.restore();
+}
+
+/** Where a house's pot of herbs sits (the other side from the lantern), and where its gate stands. */
+export const herbsAt = h => ({ x: h.x - (HOUSE.w / 2 + 10) * HOUSE.scale, y: h.y + 4 });
+export const gateAt = h => ({ x: h.x, y: h.y + 34 });
+export function drawHerbs(h) {
+  const p = herbsAt(h), sd = h.seed + 400;
+  ctx.save(); ctx.translate(p.x, p.y);
+  for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.4; tube([[0, -8], [Math.cos(a) * 9, -8 + Math.sin(a) * 11]], 2.6, i % 2 ? '#7ccf52' : '#a6e36a', sd + i, 0.3); }
+  box([[-7, -9], [7, -9], [5, 0], [-5, 0]], '#e8935a', sd + 9, 0.3, 2.2);
+  ctx.restore();
+}
+export function drawGate(h) {
+  const p = gateAt(h), sd = h.seed + 500;
+  ctx.save(); ctx.translate(p.x, p.y);
+  for (const x of [-15, 15]) tube([[x, 0], [x, -17]], 3.6, WOOD, sd + x);
+  for (const y of [-6, -12]) line([[-14, y], [-3, y - 3]], sd + y, 2.2, '#000', 0.2);   // the gate itself, standing open
+  line([[-3, -1], [-3, -16]], sd + 3, 2.4, '#000', 0.2);
+  ctx.restore();
+}
+/** The trodden path from a house's door to the fire: a line of worn patches. */
+export function drawPath(h) {
+  const f = S.fire;
+  if (!f) return;
+  const a = gateAt(h), dx = f.x - a.x, dy = f.y + 14 - a.y, len = Math.hypot(dx, dy), n = Math.floor(len / 17);
+  ctx.fillStyle = '#efe3cf';
+  for (let i = 0; i <= n; i++) {
+    const t = i / Math.max(1, n), bend = Math.sin(t * Math.PI) * 18 * (hs(h.seed, 61) - 0.5) * 2;
+    const x = a.x + dx * t - dy / len * bend, y = a.y + dy * t + dx / len * bend;
+    ctx.beginPath(); ctx.ellipse(x + (hs(h.seed, 70 + i) - 0.5) * 5, y, 7 + hs(h.seed, 90 + i) * 3, 2.6, 0, 0, TAU); ctx.fill();
+  }
+}
+/** A ribbon somebody sewed: a bow on the side of the head. Called from the critter's own drawing. */
+export function drawRibbon(color, x, y, seed) {
+  for (const s of [-1, 1]) box([[x, y], [x + s * 6, y - 3.5], [x + s * 6, y + 3.5]], color, seed + s, 0.3, 1.8);
+  dot(x, y, 2.2); dot(x, y, 1.3, color);
+}

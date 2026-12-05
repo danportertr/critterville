@@ -12,7 +12,7 @@ export function log(msg) {
   timer = setTimeout(() => $log.classList.remove('on'), 5000);
 }
 /** The town's proper name, and a way to change what the corner says (the prankster does). */
-export function setTownName(name) { document.querySelector('#hud h1').textContent = name; document.title = name; }
+export function setTownName(name) { document.querySelector('#hud h1').textContent = name; document.title = name === 'Critterville' ? name : `Critterville · ${name}`; }   // (the tab always starts with Critterville, so it can be found)
 export const setStats = text => { $stats.textContent = text; };
 export const hideHint = () => $hint.classList.add('off');
 setTimeout(hideHint, 14000);

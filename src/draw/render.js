@@ -13,7 +13,7 @@ import { drawCairn, drawMonument } from './sculpture.js';
 import { drawStageBack, drawStageFront } from './stage.js';
 import { drawPile } from './site.js';
 import { drawShroom, drawPuddle, drawKettle } from './wild.js';
-import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns } from './meadow.js';
+import { drawWell, drawHive, drawPatch, drawVeg, drawBramble, drawAcorn, drawNest, nestAt, drawDoodle, drawSprig, drawLantern, litLanterns, drawMill, drawSquirrel, drawBurrow, drawHerbs, drawGate, drawPath } from './meadow.js';
 import { drawStrand, drawGlobes, litPoints, drawLightsLit, anchorOf, rgb } from './lights.js';
 import { drawPuffs } from '../puffs.js';
 import { drawShots } from '../activities/prank.js';
@@ -88,6 +88,7 @@ export function render() {
   if (S.picnic) drawPicnic(S.picnic);
   for (const r of S.rings) drawRing(r);
   for (const p of S.puddles) drawPuddle(p);
+  for (const h of S.houses) if (h.progress >= 1 && built(S.fire) && S.clock > 300 * 3) drawPath(h);   // paths wear in after a few days
   for (const s of S.sprigs) drawSprig(s);
   for (const d of S.doodles) drawDoodle(d);
   if (S.patch) drawPatch(S.patch);
@@ -99,6 +100,10 @@ export function render() {
   if (S.fire) items.push([S.fire.y, sc.drawFire, fireLit]);
   if (built(S.fire)) items.push([S.fire.y + 1, drawKettle, fireLit]);
   for (const m of S.shrooms) items.push([m.y, drawShroom, m]);
+  if (S.mill) items.push([S.mill.y, drawMill, S.mill]);
+  if (S.burrow) items.push([S.burrow.y, drawBurrow, S.burrow]);
+  if (S.squirrel) items.push([S.squirrel.y, drawSquirrel, S.squirrel]);
+  for (const h of S.houses) if (h.progress >= 1) { if (h.herbs) items.push([h.y + 4, drawHerbs, h]); if (h.gate) items.push([h.y + 34, drawGate, h]); }
   if (S.well) items.push([S.well.y, drawWell, S.well]);
   if (S.hive) items.push([S.hive.y, drawHive, S.hive]);
   for (const v of S.veg) items.push([v.y, drawVeg, v]);

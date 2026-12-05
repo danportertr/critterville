@@ -503,6 +503,7 @@ cedarton
 cedarville
 cedarwick
 center
+cf
 cfa
 cfe
 chalk
@@ -706,6 +707,7 @@ dba
 dbe
 dc
 dcae
+dccb
 dcf
 dcff
 dd
@@ -716,6 +718,7 @@ deal
 dear
 decades
 decay
+decided
 deep
 def
 default
@@ -1115,6 +1118,7 @@ garden
 gardener
 gasp
 gate
+gateing
 gather
 gathered
 gave
@@ -1159,6 +1163,7 @@ goal
 goes
 going
 gold
+golden
 goldfish
 gone
 good
@@ -1291,6 +1296,8 @@ held
 hello
 helped
 her
+herbs
+herbsing
 here
 hero
 hh
@@ -1311,6 +1318,7 @@ hm
 hmm
 hold
 holds
+hole
 holiday
 hollow
 holly
@@ -1383,6 +1391,7 @@ image
 img
 in
 index
+ing
 innocent
 input
 insen
@@ -1710,6 +1719,7 @@ miko
 milky
 milkyway
 mill
+millwork
 milu
 mimbo
 mimi
@@ -2093,6 +2103,8 @@ pebblestead
 pebbleton
 pebbleville
 pebblewick
+peek
+peeking
 peer
 pentmaj
 pentmin
@@ -2226,6 +2238,7 @@ portrait
 pose
 post
 postcard
+pot
 pour
 ppa
 prank
@@ -2314,6 +2327,7 @@ quicker
 quiet
 quieter
 r
+rabbit
 radio
 radioca
 radionetz
@@ -2464,6 +2478,7 @@ sageton
 sageville
 sagewick
 said
+sails
 salmon
 salty
 same
@@ -2532,6 +2547,9 @@ settle
 settled
 seven
 several
+sew
+sewed
+sewing
 shake
 shall
 shape
@@ -2587,6 +2605,7 @@ slowly
 small
 smaller
 smell
+smells
 smile
 smooth
 smoothjazz
@@ -2596,6 +2615,7 @@ snail
 snails
 snap
 sneak
+snipping
 snout
 snow
 snowy
@@ -2684,6 +2704,7 @@ squiggleton
 squiggleville
 squigglewick
 squint
+squirrel
 src
 ssl
 st
@@ -2920,6 +2941,10 @@ toadstoolstead
 toadstoolton
 toadstoolville
 toadstoolwick
+toast
+toastday
+toasted
+toasting
 tob
 toble
 tobo
@@ -3010,6 +3035,7 @@ tuppenceton
 tuppenceville
 tuppencewick
 turned
+turning
 turnip
 turnipbrook
 turnipbury
@@ -3125,6 +3151,7 @@ wandered
 wank
 wans
 want
+wants
 wap
 wappa
 warm
@@ -3210,6 +3237,7 @@ willowton
 willowville
 willowwick
 wind
+windmill
 windy
 windybrook
 windybury

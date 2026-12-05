@@ -26,8 +26,9 @@ import balls from './balls.js';
 import lights from './lights.js';
 import mist from './mist.js';
 import frost from './frost.js';
+import drizzle from './drizzle.js';
 
-const EVENTS = [rain, star, wind, ducks, ring, cart, farewell, adventure, picnic, rumour, theatre, balls, lights, mist, frost];
+const EVENTS = [rain, star, wind, ducks, ring, cart, farewell, adventure, picnic, rumour, theatre, balls, lights, mist, frost, drizzle];
 const later = () => S.clock + rand(1.2, 2.6) * DAY_LEN;
 const PLAY_EVERY = 4;   // days from one play to the next, at most
 
