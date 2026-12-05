@@ -116,7 +116,7 @@ async function signIn() {
 /** Towns from before names were chosen are all called Critterville: pick a proper one before going on the page. */
 async function nameFirst() {
   if (S.nameId !== null) return true;
-  const name = await pickName('Name your town first', "Shared towns need a name. Pick one and it's yours to keep.");
+  const name = await pickName('Name your town first', 'Shared towns need a name.');
   if (name === null) return false;
   S.nameId = name; S.name = townName(name); S.townName = signText(name, S.silly); setTownName(S.townName); save();
   return true;
@@ -127,7 +127,7 @@ function mayorFirst() {
   return new Promise(resolve => {
     let done = false;
     const $b = openDialog(`Who's the mayor of ${S.name}?`, () => resolve(done));
-    $b.append(el('p', 'lede', "Pick someone. They get a sash, and their face goes next to your town's name."));
+    $b.append(el('p', 'lede', 'Pick a mayor'));
     const grid = el('div', 'names');
     for (const c of S.critters.filter(o => !o.leaving)) {
       const b = el('button', 'who');
@@ -167,7 +167,7 @@ function showLink(url, heading, lede) {
       if (res.status === 401) forget();
       if (!res.ok) throw new Error(`the server said ${res.status}`);
       setShared(0);   // (and it won't put itself back)
-      openDialog('Taken down').append(el('p', '', `${S.name} isn't shared any more. Your town itself hasn't changed.`));
+      openDialog('Taken down').append(el('p', '', `${S.name} isn't shared any more.`));
     } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
   });
   down.title = 'Removes it from the towns page'; foot.append(down);
@@ -198,7 +198,7 @@ async function share() {
   if (!res.ok) { closeDialog(); throw new Error(((await res.json().catch(() => ({}))).error) || `the server said ${res.status}`); }
   const { id, updated, was, day } = await res.json();
   setShared(Date.now());
-  if (updated && was) showLink(linkTo(id), `${S.name} is up to date`, `${was.day === day ? 'Visitors now see the town as it is right now.' : `Visitors now see day ${day}. (They were seeing day ${was.day}.)`} Same link as before.`);
+  if (updated && was) showLink(linkTo(id), `${S.name} is up to date`, `${was.day === day ? 'Visitors now see the town as it is right now.' : `Visitors now see day ${day}. (They were seeing day ${was.day}.)`}`);
   else showLink(linkTo(id), `${S.name} is shared!`, 'Send this link to anyone and they can drop in. It updates by itself about once a day.');
   log(updated ? `${S.name} is up to date on the towns page.` : `${S.name} is on the towns page.`);
 }
