@@ -51,15 +51,17 @@ export async function decodeTown(text) {
 const SITE = 'https://critterville.town';
 const onSite = typeof location.hostname === 'string' && /(^|\.)critterville\.town$/.test(location.hostname);
 const API = (typeof location.search === 'string' && new URLSearchParams(location.search).get('api')) || (onSite ? '/api' : `${SITE}/api`);
-const linkTo = id => `${onSite ? location.origin : SITE}/#t=${id}`;
+const linkTo = id => `${onSite ? location.origin : SITE}/t/${id}`;   // (a real address, not a #: so the server can say which town it is when the link is sent in a message)
 
 const inHash = name => typeof location.hash === 'string' && (new RegExp(`[#&]${name}=([\\w-]+)`).exec(location.hash) || [])[1];
-/** Did this page open from somebody's share link (critterville.town/#t=k3x9pq)? */
-export const hasLink = () => !!inHash('t');
+/** The town this page was opened for, if any: critterville.town/t/k3x9pq (or the older #t=k3x9pq, which the towns list still uses). */
+const linkedId = () => inHash('t') || (typeof location.pathname === 'string' && (/^\/t\/([a-z0-9]+)\/?$/.exec(location.pathname) || [])[1]);
+/** Did this page open from somebody's share link? */
+export const hasLink = () => !!linkedId();
 /** The town in the link, or null if it can't be read. */
 export async function readLink() {
   try {
-    const res = await fetch(`${API}/towns/${inHash('t')}`);
+    const res = await fetch(`${API}/towns/${linkedId()}`);
     return res.ok ? await decodeTown((await res.text()).trim()) : null;
   } catch (e) { return null; }
 }
@@ -230,6 +232,6 @@ export function showVisiting() {
   $home.textContent = hasSave() ? 'back to my town' : 'start my own town';
   $home.addEventListener('click', goHome);
 }
-function goHome() { history.replaceState(null, '', location.pathname + location.search); location.reload(); }
+function goHome() { history.replaceState(null, '', (/^\/t\//.test(location.pathname) ? '/' : location.pathname) + location.search); location.reload(); }
 // A link opened (or pasted, or picked from the towns page) while the page is already running: start again from it.
-addEventListener('hashchange', () => { if (hasLink()) location.reload(); });
+addEventListener('hashchange', () => { if (inHash('t')) location.reload(); });

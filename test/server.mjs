@@ -24,7 +24,7 @@ const town = (nameId, critters = 7, clock = 3000) => pack({ v: 4, W: 900, H: 700
 const MOSSY = 10, PICKLE = 53 * 50 + 18;   // Mossy Hollow and Pickle Nook, by their numbers in the list
 const dir = mkdtempSync(join(tmpdir(), 'critterville-'));
 const keys = createServer((req, res) => res.end(JSON.stringify({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] }))).listen(KEYS);
-const start = () => spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, SHARES_PER_HOUR: process.env.SHARES_PER_HOUR || 1000, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
+const start = () => spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/towns.mjs'], { env: { ...process.env, PORT, DATA_DIR: dir, GOOGLE_CLIENT_ID: CLIENT, SITE_DIR: process.cwd(), SHARES_PER_HOUR: process.env.SHARES_PER_HOUR || 1000, GOOGLE_CERTS_URL: `http://127.0.0.1:${KEYS}/` }, stdio: ['ignore', 'pipe', 'inherit'] });
 let server = start();
 await new Promise(r => server.stdout.once('data', r));
 
@@ -84,6 +84,11 @@ try {
   server.kill(); await new Promise(r => server.once('exit', r));
   server = start(); await new Promise(r => server.stdout.once('data', r));
   expect('still on the page after a restart', (await (await fetch(`${api}/towns`)).json()).towns.map(t => t.name), ['Pickle Nook']);
+  // a link to a town says which town it is
+  const bobs = (await (await fetch(`${api}/towns`)).json()).towns[0], page = await (await fetch(`http://127.0.0.1:${PORT}/t/${bobs.id}`)).text();
+  expect('a town link names the town', /<meta property="og:title" content="Pickle Nook, a town in Critterville"/.test(page), true);
+  expect('...and is still the game', page.includes('src/main.js') && page.includes('<base href="/">'), true);
+  expect('a link to no town is just the game', /<meta property="og:title" content="Critterville"/.test(await (await fetch(`http://127.0.0.1:${PORT}/t/zzzzzz`)).text()), true);
   // staying signed in
   const made = await fetch(`${api}/session`, { method: 'POST', headers: { Authorization: `Bearer ${bob}` } });
   expect('swapping a Google sign-in for a lasting one', made.status, 201);

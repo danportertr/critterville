@@ -9,6 +9,9 @@
 //   GET  /api/towns        -> the towns to visit, newest first
 //   GET  /api/towns/<id>   -> the packed town, or 404
 //   DELETE /api/towns/mine Authorization: as above -> takes your town down
+//   GET  /t/<id>           -> the game's own page, with that town's name and mayor written into the
+//                          title and description, so a link to a town shows what it is when it's
+//                          sent in a message (the game then opens the town)
 //   POST /api/session      Authorization: Bearer <Google ID token> -> { "session": "..." }
 //                          a token of our own that stands in for the Google one for the next six months
 //                          (send it as "Authorization: Session <token>"), so nobody has to sign in every time
@@ -34,6 +37,7 @@ const { isNameId, townName } = await import('./townNames.mjs').catch(() => impor
 // every word the game can write (tools/words.mjs makes this): a shared town may contain no others
 const WORDS = new Set(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'words.txt'), 'utf8').split('\n').filter(Boolean));
 const PORT = +process.env.PORT || 8418;
+const SITE_DIR = process.env.SITE_DIR || '/srv/www/critterville';   // where the game's index.html is
 const ROOT = process.env.DATA_DIR || '/var/lib/critterville';
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const CERTS_URL = process.env.GOOGLE_CERTS_URL || 'https://www.googleapis.com/oauth2/v3/certs';
@@ -77,6 +81,7 @@ const q = {
   add: db.prepare('INSERT INTO towns (id, owner, name, day, critters, mayor, packed, shared_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
   update: db.prepare('UPDATE towns SET name = ?, day = ?, critters = ?, mayor = ?, packed = ?, shared_at = ? WHERE owner = ?'),
   remove: db.prepare('DELETE FROM towns WHERE owner = ?'),
+  about: db.prepare('SELECT name, day, critters, mayor FROM towns WHERE id = ?'),
   list: db.prepare('SELECT id, name, day, critters, mayor, shared_at AS at FROM towns ORDER BY shared_at DESC, rowid DESC LIMIT 200'),
   get: db.prepare('SELECT packed FROM towns WHERE id = ?'),
   visited: db.prepare('UPDATE towns SET visits = visits + 1 WHERE id = ?'),
@@ -197,6 +202,22 @@ async function handle(req, res) {
   }
   if (req.method === 'GET' && path === '/api/towns') {
     return send(res, 200, { towns: q.list.all().map(t => ({ ...t, mayor: t.mayor ? JSON.parse(t.mayor) : null })) });
+  }
+  const t = /^\/t\/([^/]+)$/.exec(path);
+  if (req.method === 'GET' && t) {   // a link to a town: the game's page, saying which town it is
+    let page;
+    try { page = readFileSync(join(SITE_DIR, 'index.html'), 'utf8'); } catch (e) { return send(res, 500, 'The game is missing.', 'text/plain'); }
+    const town = ID.test(t[1]) && q.about.get(t[1]), esc = x => String(x).replace(/[&<>"']/g, ch => `&#${ch.charCodeAt(0)};`);
+    page = page.replace('<head>', '<head>\n<base href="/">');   // (so its scripts and styles are still found from /t/...)
+    if (town) {
+      const mayor = town.mayor ? JSON.parse(town.mayor).name : null;
+      const title = esc(`${town.name}, a town in Critterville`), about = esc(`${mayor ? `Mayor ${mayor} and ${town.critters - 1} other critters` : `${town.critters} critters`} live here. It's day ${town.day}. Come and visit.`);
+      page = page.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+        .replace(/(<meta property="og:title" content=")[^"]*/, `$1${title}`)
+        .replace(/(<meta property="og:description" content=")[^"]*/, `$1${about}`)
+        .replace(/(<meta name="description" content=")[^"]*/, `$1${about}`);
+    }
+    return send(res, 200, page, 'text/html');
   }
   const m = /^\/api\/towns\/([^/]+)$/.exec(path);
   if (req.method === 'GET' && m) {
