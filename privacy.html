@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Critterville</title>
+<link rel="icon" type="image/png" href="assets/critter.png">
+<style>
+  :root { --hand: "Chalkboard SE", "Comic Sans MS", "Comic Neue", "Marker Felt", cursive; }
+  body { margin: 0; background: #fffdf8; color: #000; font: 17px/1.55 var(--hand); }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 34px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 30px 0 6px; }
+  p, li { margin: 8px 0; }
+  .meta { opacity: .65; font-size: 15px; }
+  a { color: inherit; }
+  nav { margin-bottom: 22px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="./">← back to Critterville</a></nav>
+<h1>Privacy</h1>
+<p class="meta">Last changed 5 December 2026.</p>
+<p>Critterville is a small hobby game. The short version: your town lives in your own browser, nothing about you is collected unless you choose to share your town, and even then the only thing kept about you is a scrambled ID so the game knows which shared town is yours.</p>
+
+<h2>Just playing</h2>
+<p>Your town is saved in your browser's own storage, on your device. It is not sent anywhere. Clearing your browser's site data deletes it. The game sets no cookies of its own and has no adverts, analytics or tracking.</p>
+
+<h2>Sharing a town</h2>
+<p>Pressing <b>share</b> asks you to sign in with Google. This is what happens:</p>
+<ul>
+  <li>Google tells the Critterville server that the sign-in is real and gives it Google's ID number for your account. The server scrambles that number (a one-way hash) and keeps only the scrambled form. It is used for one thing: so that sharing again replaces your town rather than adding another.</li>
+  <li>Your name, email address and profile picture are <b>not</b> kept, and are never shown to anybody.</li>
+  <li>The town itself is kept on the server: its name, its critters and their names, its diary, songs, plays and so on, along with when it was shared and how many times it has been visited. All of it is made by the game; the server refuses a town containing any writing the game did not write.</li>
+  <li>A shared town is public. It appears on the <b>towns</b> page and anyone with its link can visit it.</li>
+</ul>
+<p>Sign-in is provided by Google, and Google's own privacy policy covers what Google does when you use it.</p>
+
+<h2>Taking a town down</h2>
+<p>After sharing, the box with your link has a <b>take it down</b> button. It removes your town and the scrambled ID from the server straight away. Shared towns otherwise stay until you do that.</p>
+
+<h2>Other things your browser talks to</h2>
+<ul>
+  <li><b>The server and Cloudflare.</b> The site is delivered through Cloudflare, and both Cloudflare and the server keep ordinary web logs (the address of each page asked for, when, and the IP address that asked). These are used only to keep the site running and are not combined with anything else.</li>
+  <li><b>The radio.</b> If you turn on the radio button, your browser plays a stream directly from an independent internet radio station, which will see your IP address as any website does. Nothing is sent to them otherwise.</li>
+  <li><b>Google.</b> Google's sign-in code is loaded only when you press share.</li>
+</ul>
+
+<h2>Children</h2>
+<p>Playing needs no account and collects nothing. Sharing needs a Google account, which has Google's own age rules.</p>
+
+<h2>Changes</h2>
+<p>If this page changes, the date at the top changes with it.</p>
+<p class="meta">See also the <a href="terms.html">terms</a>.</p>
+
+</main>
+</body>
+</html>

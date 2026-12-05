@@ -84,6 +84,8 @@ body.visiting #reset, body.visiting #share-btn { display: none; }
 #dialog .town button, #dialog .row button { background: #ffe66d; }
 #dialog .row { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
 #dialog input { flex: 1; min-width: 180px; font: 14px var(--hand); border: 2.5px solid #000; border-radius: 10px; padding: 5px 8px; background: #fff; }
+#dialog .row button:not(:first-of-type), #dialog .row + .row button { background: #fff; }
+#dialog a { color: inherit; }
 #dialog .google { min-height: 44px; margin: 12px 0; }
 body.visiting #towns-btn { bottom: 148px; }
 
@@ -93,6 +95,8 @@ body.visiting #towns-btn { bottom: 148px; }
 #splash img { display: block; margin: 0 auto 4px; }
 #splash h2 { margin: 0; font-size: 38px; letter-spacing: 1px; }
 #splash p { font-size: 16px; line-height: 1.4; margin: 10px 0 18px; }
+#splash .small { font-size: 13px; opacity: .6; margin: 14px 0 0; }
+#splash .small a { color: inherit; }
 #splash button { display: block; width: 100%; opacity: 1; font-size: 19px; padding: 9px 12px 10px; margin-top: 10px; background: #fff; }
 #splash #splash-new { background: #ffe66d; }
 #splash button:hover, #splash button:focus-visible { background: #ffd23f; }

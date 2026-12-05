@@ -75,7 +75,9 @@ async function signIn() {
     const $b = openDialog('Sign in to share', () => resolve(got));
     $b.append(el('p', '', `Sharing puts ${S.name} on the page of towns anyone can visit, so it needs to know which town is yours.`));
     const $g = el('div', 'google');
-    $b.append($g, el('p', 'meta', "Your name and email address aren't kept or shown anywhere: only the town is."));
+    const small = el('p', 'meta', "Your name and email address aren't kept or shown anywhere: only the town is. ");
+    const more = el('a', '', 'More about that.'); more.href = 'privacy.html'; more.target = '_blank'; more.rel = 'noopener';
+    small.append(more); $b.append($g, small);
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: r => {
@@ -99,6 +101,7 @@ async function nameFirst() {
 }
 /** Say where the town now is, with the link to copy or send. (A fresh click, so the browser allows it.) */
 function showLink(url, heading, lede) {
+  const again = () => showLink(url, heading, lede);
   const $b = openDialog(heading);
   $b.append(el('p', '', lede));
   const row = el('div', 'row'), $in = el('input'), copy = el('button', '', 'copy link');
@@ -114,6 +117,21 @@ function showLink(url, heading, lede) {
     row.append(send);
   }
   $b.append(row);
+  // ...and a way to change your mind
+  const foot = el('div', 'row'), down = el('button', '', 'take it down');
+  down.addEventListener('click', async () => {
+    try {
+      const who = await signIn();
+      if (!who) return again();
+      const res = await fetch(`${API}/towns/mine`, { method: 'DELETE', headers: { Authorization: `Bearer ${who}` } });
+      if (!res.ok) throw new Error(`the server said ${res.status}`);
+      openDialog('Taken down').append(el('p', '', `${S.name} is off the towns page, and its link no longer works. Your own town is just as it was.`));
+    } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
+  });
+  foot.append(down, el('span', 'meta', 'removes it from the towns page'));
+  const links = el('p', 'meta');
+  links.innerHTML = '<a href="privacy.html" target="_blank" rel="noopener">privacy</a> · <a href="terms.html" target="_blank" rel="noopener">terms</a>';
+  $b.append(foot, links);
 }
 async function share() {
   if (!GOOGLE_CLIENT_ID) return log("Sharing isn't switched on yet.");
