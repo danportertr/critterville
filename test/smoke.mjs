@@ -116,6 +116,22 @@ for (const [w, h, name] of SIZES) {
   console.log(`ok  ${name.padEnd(7)} ${w}x${h}  ${DAYS} days in ${((Date.now() - t0) / 1000).toFixed(1)}s  ${S.critters.length} critters, ${S.houses.length} houses, ${S.plays.length} plays (audiences: ${crowds.join(' ') || 'none'}), ${S.games.length} games invented (${[...ballGames].filter(g => g.named).length} of ${ballGames.size} ball games were one of the town's own), ${seen.size} kinds of activity, events: ${[...events].join(' ') || 'none'}`);
 }
 
+// Sharing: pack the last town into a link, unpack it, and move in.
+{
+  const { encodeTown, decodeTown } = await import('../src/share.js');
+  const { snapshot, restore } = await import('../src/world/save.js');
+  const before = { critters: S.critters.filter(c => !c.leaving).map(c => c.name).join(), houses: S.houses.length, day: Math.floor(S.clock / DAY) };
+  const text = await encodeTown(snapshot());
+  let ok = false;
+  try { ok = restore(await decodeTown(text)); } catch (e) { fail('a shared town would not open', e); }
+  if (!ok) fail('a shared town was not usable');
+  const after = { critters: S.critters.map(c => c.name).join(), houses: S.houses.length, day: Math.floor(S.clock / DAY) };
+  if (JSON.stringify(before) !== JSON.stringify(after)) fail(`the town in the link isn't the one that was shared: ${JSON.stringify(before)} became ${JSON.stringify(after)}`);
+  for (let i = 0; i < DAY / STEP; i++) { S.now += STEP; try { updateWorld(STEP); if (i % 15 === 0) render(); } catch (e) { fail('a visited town threw', e); } }
+  if (text.length > 16000) fail(`the share link is ${text.length} characters, which is too long to send`);
+  console.log(`ok  sharing a ${before.day}-day town makes a link of ${text.length} characters, and it opens and runs`);
+}
+
 // Songs: make up a few dozen (every style comes round at least twice) and check that each part of each one makes sense.
 {
   const { makeSong, partFor, kindOf } = await import('../src/data/music.js');

@@ -10,9 +10,9 @@ import { keep } from '../events/journeys.js';
 import { setTownName } from '../ui.js';
 import { hydrate, makeSwing, makeBall, assignHomes, scatterDecor } from './town.js';
 
-export function save() {
-  if (!S.W || !S.critters.length) return;
-  const data = {
+/** Everything worth keeping about the town, as plain data. */
+export function snapshot() {
+  return {
       v: SAVE_VERSION, W: S.W, H: S.H, clock: S.clock, journal: S.journal, pond: S.pond, stream: S.stream, tank: S.tank, nextEvent: S.nextEvent, away: S.away, townName: S.townName, pranked: S.pranked, songs: S.songs, songId: S.songId, plays: S.plays, games: S.games,
       lights: S.lights && { ...S.lights, strands: S.lights.strands.map(s => ({ ...s, busy: false })), globes: S.lights.globes.map(g => ({ ...g, busy: false })) },
       theatre: S.theatre && { kind: 'stage', x: S.theatre.x, y: S.theatre.y, seed: S.theatre.seed, progress: S.theatre.progress, phase: S.theatre.phase === 'show' ? 'ready' : S.theatre.phase, wait: 8 }, news: S.news, newsId: S.newsId, mail: S.mail, rumour: S.rumour,
@@ -25,6 +25,10 @@ export function save() {
       ball: S.ball && { x: S.ball.x, y: S.ball.y, roof: S.ball.roof, roofAt: S.ball.roofAt },
       critters: S.critters.filter(c => !c.leaving).map(c => ({ ...keep(c), home: S.houses.indexOf(c.home) })),
   };
+}
+export function save() {
+  if (!S.W || !S.critters.length || S.visiting) return;   // (a town you're only visiting isn't yours to keep)
+  const data = snapshot();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); }
   catch (e) {   // probably out of room: the plays' photographs are the bulky part, so try again without them
     try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...data, plays: S.plays.map(p => ({ ...p, photos: [] })) })); }
@@ -36,6 +40,12 @@ export function save() {
 export function load() {
   let d;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return false; }
+  return restore(d);
+}
+/** Is there a town of your own saved in this browser? */
+export const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
+/** Set the town up from a snapshot() (your own saved one, or one that came in a link). Returns false if it isn't usable. */
+export function restore(d) {
   if (!d || !(d.v >= 3) || !d.critters || !d.critters.length || !(d.W > 50 && d.H > 50)) return false;
   const fx = S.W / d.W, fy = S.H / d.H;
   const mv = o => { if (o) { o.x *= fx; o.y *= fy; } return o; };

@@ -57,3 +57,10 @@ h1 { pointer-events: auto; cursor: pointer; }
 
 #journal .photos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 #journal .photos img { width: min(250px, 100%); border: 2.5px solid #000; border-radius: 10px 13px 9px 12px; display: block; }
+
+#share-btn { position: fixed; right: 14px; bottom: 148px; }
+#visiting { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); font-size: 14px; background: #fffdf8; border: 2.5px solid #000; border-radius: 14px 11px 15px 10px; padding: 4px 8px 5px 12px; white-space: nowrap; }
+#visiting[hidden] { display: none; }
+#visiting button { opacity: 1; background: #ffe66d; margin-left: 6px; }
+body.visiting #reset, body.visiting #share-btn { display: none; }
+@media (max-width: 560px) { #visiting { top: auto; bottom: 74px; } }

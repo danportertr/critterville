@@ -6,7 +6,7 @@ import { cv } from './draw/canvas.js';
 import { render } from './draw/render.js';
 import { rebuildObs, placeBridge } from './world/geometry.js';
 import { newTown, scatterDecor } from './world/town.js';
-import { save, load } from './world/save.js';
+import { save, load, restore } from './world/save.js';
 import { updateWorld, currentSite } from './sim/world.js';
 import './activities/index.js';
 import './input.js';
@@ -15,7 +15,8 @@ import './journalPanel.js';
 import { startDiary } from './journal.js';
 import { trigger } from './events/index.js';
 import { VERSION } from './version.js';
-import { checkForNewer, freshReload } from './ui.js';
+import { checkForNewer, freshReload, log } from './ui.js';
+import { hasLink, readLink, showVisiting } from './share.js';
 
 const SPEED = clamp(parseFloat(new URLSearchParams(location.search).get('speed')) || 1, 0.1, 60);
 
@@ -61,7 +62,20 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) save(
 function boot() {
   resize();
   if (!S.W) return void addEventListener('resize', boot, { once: true });
+  if (hasLink()) return void readLink().then(visit);   // opened from somebody's share link
+  home();
+}
+function home() {
   if (!load()) { newTown(); startDiary(); }
+  requestAnimationFrame(frame);
+}
+/** Visit the town that came in a link, or go home if it can't be opened. */
+function visit(town) {
+  let ok = false;
+  try { ok = !!town && restore(town); } catch (e) { console.error(e); }
+  if (!ok) { home(); log("That link's town couldn't be opened (the link may have been cut short), so this is yours."); return; }
+  S.visiting = true; showVisiting();
+  log(`You're visiting a friend's town, as it was on day ${Math.floor(S.clock / 300) + 1}.`);
   requestAnimationFrame(frame);
 }
 // critterville.status() says what's being built and how far along the monument is.
