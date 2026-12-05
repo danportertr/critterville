@@ -3,7 +3,7 @@ export const SAVE_KEY = 'critterville-v1';
 export const SAVE_VERSION = 4;
 // Sharing needs people to sign in with Google (src/share.js). This is the site's public client ID from the
 // Google Cloud console; while it's empty, sharing is switched off.
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '197287362902-4d1fe9dtqjrurr8po0pvftar87g83of9.apps.googleusercontent.com';
 export const INK = '#000';
 export const PAPER = '#fffdf8';
 export const LW = 2.6;          // outline thickness, in world units
