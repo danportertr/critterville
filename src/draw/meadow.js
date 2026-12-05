@@ -6,6 +6,7 @@ import { S, nightAmt } from '../state.js';
 import { WOOD, STONE, HOUSE } from '../config.js';
 import { clamp, TAU, hs } from '../util.js';
 import { blob, blobPts, box, smooth, line, tube, dot } from './primitives.js';
+import { inStream, inEllipse, bankSide } from '../world/geometry.js';
 
 const SOIL = '#c9a27a', LEAF = '#8fd94a', DARK = '#5fae3a';
 const shade = (rx, ry = 4) => { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(0, 1, rx, ry, 0, 0, TAU); ctx.fill(); };
@@ -243,16 +244,34 @@ export function drawGate(h) {
   line([[-3, -1], [-3, -16]], sd + 3, 2.4, '#000', 0.2);
   ctx.restore();
 }
-/** The trodden path from a house's door to the fire: a line of worn patches. */
+/**
+ * The trodden path from a house's gate to the fire: a line of worn patches.
+ * If the stream is in between it goes round by the bridge (and if there's no
+ * bridge yet, it simply stops at the water's edge and picks up on the far side).
+ */
 export function drawPath(h) {
   const f = S.fire;
   if (!f) return;
-  const a = gateAt(h), dx = f.x - a.x, dy = f.y + 14 - a.y, len = Math.hypot(dx, dy), n = Math.floor(len / 17);
+  const from = gateAt(h), to = { x: f.x, y: f.y + 14 }, b = S.bridge, pts = [from];
+  if (S.stream && b && b.progress >= 1 && b.ends && bankSide(from.x, from.y) !== bankSide(to.x, to.y)) {
+    const near = b.ends.find(e => bankSide(e.x, e.y) === bankSide(from.x, from.y)), far = b.ends.find(e => e !== near);
+    if (near && far) pts.push(near, far);
+  }
+  pts.push(to);
+  const wet = (x, y) => inStream(x, y, 7) || (S.pond && inEllipse(x, y, S.pond, 6)) || (S.pool && inEllipse(x, y, S.pool, 10));
   ctx.fillStyle = '#efe3cf';
-  for (let i = 0; i <= n; i++) {
-    const t = i / Math.max(1, n), bend = Math.sin(t * Math.PI) * 18 * (hs(h.seed, 61) - 0.5) * 2;
-    const x = a.x + dx * t - dy / len * bend, y = a.y + dy * t + dx / len * bend;
-    ctx.beginPath(); ctx.ellipse(x + (hs(h.seed, 70 + i) - 0.5) * 5, y, 7 + hs(h.seed, 90 + i) * 3, 2.6, 0, 0, TAU); ctx.fill();
+  for (let k = 0; k < pts.length - 1; k++) {
+    const a = pts[k], z = pts[k + 1], dx = z.x - a.x, dy = z.y - a.y, len = Math.hypot(dx, dy) || 1, n = Math.floor(len / 17);
+    const onDeck = k === 1 && pts.length === 4;   // the stretch over the bridge itself: boards, not earth
+    // Each stretch curves a little; if that would take it through the pond or the pool, it swings wider until it doesn't.
+    const at = (t, bow) => { const q = Math.sin(t * Math.PI) * bow; return [a.x + dx * t - dy / len * q, a.y + dy * t + dx / len * q]; };
+    const own = (hs(h.seed, 61 + k) - 0.5) * 36, side = own < 0 ? -1 : 1;
+    const bow = [own, side * 45, -side * 45, side * 80, -side * 80, side * 120, -side * 120].find(q => { for (let i = 0; i <= n; i++) if (wet(...at(i / Math.max(1, n), q))) return false; return true; });
+    for (let i = 0; i <= n && !onDeck; i++) {
+      const [x, y] = at(i / Math.max(1, n), bow === undefined ? own : bow);
+      if (wet(x, y)) continue;   // (no way round: it stops at the water and carries on beyond)
+      ctx.beginPath(); ctx.ellipse(x + (hs(h.seed, 70 + i + k * 40) - 0.5) * 5, y, 7 + hs(h.seed, 90 + i + k * 40) * 3, 2.6, 0, 0, TAU); ctx.fill();
+    }
   }
 }
 /** A ribbon somebody sewed: a bow on the side of the head. Called from the critter's own drawing. */

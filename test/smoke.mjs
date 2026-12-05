@@ -55,7 +55,8 @@ const { updateWorld } = await import('../src/sim/world.js');
 const { render } = await import('../src/draw/render.js');
 const { newTown } = await import('../src/world/town.js');
 const { save, load, snapshot: snapshotOf } = await import('../src/world/save.js');
-const { unsafeText } = await import('../server/safe.mjs');
+const { checkTown } = await import('../server/safe.mjs');
+const { forSharing } = await import('../src/share.js');
 const WORDS = new Set((await import('node:fs')).readFileSync(new URL('../server/words.txt', import.meta.url), 'utf8').split('\n').filter(Boolean));
 const { startDiary } = await import('../src/journal.js');
 
@@ -114,7 +115,7 @@ for (const [w, h, name] of SIZES) {
     }
   }
   // Would the server take this town if it were shared? (All its text has to be made of the game's own words.)
-  const odd = unsafeText(JSON.parse(JSON.stringify(snapshotOf())), WORDS);
+  const odd = checkTown(forSharing(snapshotOf()), WORDS);
   if (odd) fail(`the town has ${odd}, which the server would turn away: add the word to the game's text, or run \`npm run words\``);
   if (crowds.length >= 3 && crowds.reduce((a, b) => a + b, 0) / crowds.length < 2.5) fail(`hardly anyone watches the plays (audiences: ${crowds.join(' ')})`);
   for (const l of lights.slice(0, -1)) if (l.join() !== 'up,on,down') fail(`a set of lights went ${l.join(' > ')} instead of up > on > down`);

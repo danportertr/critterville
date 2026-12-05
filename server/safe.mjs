@@ -40,3 +40,50 @@ export function unsafeText(town, words) {
   };
   return bad(town, 0);
 }
+
+// ---- is this a plausible town at all? ----
+// The parts a town is made of. Anything else at the top level, and it isn't one of ours.
+const PARTS = new Set(('v W H clock journal pond stream tank nextEvent away nameId silly mayor pranked songs songId well hive patch mill burrow veg brambles acorns nest doodles shrooms puddles ' +
+  'plays games lights theatre news newsId mail rumour lostHat cairns monument recent lastCart visitor hammocks stones rings ducks bridge pool fire swing houses trees flowers arts ball critters').split(' '));
+// The most there can sensibly be of each kind of thing (a real town has far fewer).
+const MOST = { critters: 14, away: 6, houses: 8, trees: 30, flowers: 160, arts: 40, songs: 12, games: 8, stones: 30, rings: 12, cairns: 12, hammocks: 6, veg: 12, brambles: 6, acorns: 12, doodles: 10, shrooms: 30, puddles: 10 };
+const HEX = /^#[0-9a-f]{6}$/i, CRITTER = /^[A-Z][a-z]{1,8}$/;
+
+/**
+ * Everything the server asks of a shared town before keeping it. Returns null
+ * if it's fine, or a short description of what's wrong. This is deliberately
+ * strict: a town made by the game passes easily (the tests run whole simulated
+ * towns through it), and anything else has little room to hide.
+ */
+export function checkTown(d, words) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'something that is not a town';
+  for (const k of Object.keys(d)) if (!PARTS.has(k)) return `a part towns don't have: ${JSON.stringify(k.slice(0, 30))}`;
+  if (!(d.W >= 200 && d.W <= 6000 && d.H >= 200 && d.H <= 6000)) return 'an impossible size';
+  if (!(d.clock >= 0 && d.clock < 3e7)) return 'an impossible age';   // (that's about 270 years of leaving it running)
+  for (const [k, most] of Object.entries(MOST)) {
+    if (d[k] == null) continue;
+    if (!Array.isArray(d[k])) return `${k} that isn't a list`;
+    if (d[k].length > most) return `too many ${k} (${d[k].length})`;
+  }
+  if (!Array.isArray(d.critters) || !d.critters.length) return 'nobody living in it';
+  for (const c of [...d.critters, ...(d.away || []).map(a => a && a.who)]) {
+    if (!c || typeof c !== 'object') return 'a critter that is not a critter';
+    if (typeof c.name !== 'string' || !CRITTER.test(c.name)) return 'a critter with an odd name';
+    if (!Number.isInteger(c.seed) || !HEX.test(c.head) || !HEX.test(c.body) || !(c.size > 0.4 && c.size < 1.6)) return `a critter (${c.name}) that doesn't add up`;
+  }
+  if (d.journal && ((d.journal.diary && d.journal.diary.length) || Object.keys(d.journal.fish || {}).length || Object.keys(d.journal.sky || {}).length)) return 'its journal (that stays at home)';
+  for (const k of ['plays', 'news', 'mail']) if (d[k] && d[k].length) return `its ${k} (those stay at home)`;
+  for (const s of d.songs || []) if (!s || !Array.isArray(s.melody) || s.melody.length > 240) return 'a song that goes on too long';
+  // every number anywhere has to be an ordinary one, and nothing may be absurdly far off the edge of the town
+  let odd = null;
+  const far = Math.max(d.W, d.H) + 400;
+  (function walk(v, key) {
+    if (odd) return;
+    if (typeof v === 'number') {
+      if (!Number.isFinite(v) || Math.abs(v) > 1e8) odd = 'a number that is not a sensible number';
+      else if ((key === 'x' || key === 'y') && Math.abs(v) > far) odd = 'something a very long way outside the town';
+    } else if (Array.isArray(v)) { if (v.length > 400) odd = 'a very long list'; else for (const o of v) walk(o, key); }
+    else if (v && typeof v === 'object') for (const k of Object.keys(v)) walk(v[k], k);
+  })(d);
+  return odd || unsafeText(d, words);
+}

@@ -24,6 +24,9 @@ const ROUND = new Set(['x', 'y', 'tx', 'ty', 'rx', 'ry', 'bobx', 'boby']);
  * night sky), the plays, the news going round and the post all stay at home, which keeps a shared town small
  * and leaves much less writing in it. Needless decimal places go too.
  */
+export function forSharing(d) {
+  return JSON.parse(slim(d));
+}
 function slim(d) {
   const out = { ...d, journal: { fish: {}, sky: {}, diary: [] }, plays: [], news: [], mail: [], rumour: null, critters: d.critters.map(c => ({ ...c, knows: {} })) };
   return JSON.stringify(out, (k, v) => typeof v !== 'number' || Number.isInteger(v) ? v : ROUND.has(k) ? Math.round(v) : Math.round(v * 100) / 100);

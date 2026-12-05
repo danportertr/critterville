@@ -22,7 +22,7 @@ import { inflateRawSync } from 'node:zlib';
 import { join, dirname } from 'node:path';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { unsafeText } from './safe.mjs';
+import { checkTown } from './safe.mjs';
 
 // (on the server the name list sits next to this file; in the repo it's the game's own copy)
 const { isNameId, townName } = await import('./townNames.mjs').catch(() => import('../src/data/townNames.js'));
@@ -33,9 +33,10 @@ const PORT = +process.env.PORT || 8418;
 const ROOT = process.env.DATA_DIR || '/var/lib/critterville';
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const CERTS_URL = process.env.GOOGLE_CERTS_URL || 'https://www.googleapis.com/oauth2/v3/certs';
-const MAX_BYTES = 200 * 1024;            // a packed town is 10-20 KB; this is plenty
+const MAX_BYTES = 64 * 1024;             // a packed town is about 8 KB; this is plenty
 const MAX_TOWNS = 200000;                // about 3 GB of towns: time to think again before then
 const PER_HOUR = 30;                     // shares per address per hour
+const PER_HOUR_EACH = +process.env.SHARES_PER_HOUR || 12;   // ...and per person
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';   // no l/1/i/o/0: these get read out and typed
 const ID = /^[a-z0-9]{6,12}$/, PACKED = /^[\w-]+$/;
 
@@ -73,9 +74,9 @@ function send(res, status, body, type = 'application/json') {
   res.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' });
   res.end(typeof body === 'string' ? body : JSON.stringify(body));
 }
-function tooMany(addr) {
+function tooMany(addr, most = PER_HOUR) {
   const now = Date.now(), times = (recent.get(addr) || []).filter(t => now - t < 3600e3);
-  if (times.length >= PER_HOUR) { recent.set(addr, times); return true; }
+  if (times.length >= most) { recent.set(addr, times); return true; }
   times.push(now); recent.set(addr, times);
   return false;
 }
@@ -115,11 +116,10 @@ async function owner(req) {
 // ---- what is this? ----
 /** Unpack a town far enough to say what goes on the towns page. Throws if it isn't a town of ours. */
 function describe(packed) {
-  const d = JSON.parse(inflateRawSync(Buffer.from(packed, 'base64url'), { maxOutputLength: 4e6 }).toString('utf8'));
-  if (!d || !Array.isArray(d.critters) || !d.critters.length || d.critters.length > 40 || !Number.isFinite(d.clock)) throw new Error('not a town');
-  if ((d.journal && d.journal.diary && d.journal.diary.length) || (d.plays && d.plays.length)) throw new Error('text');   // the journal isn't shared
+  const d = JSON.parse(inflateRawSync(Buffer.from(packed, 'base64url'), { maxOutputLength: 1e6 }).toString('utf8'));   // (a town unpacks to about 40 KB; a megabyte is the ceiling)
+  if (!d || !Array.isArray(d.critters) || !Number.isFinite(d.clock)) throw new Error('not a town');
   if (!isNameId(d.nameId)) throw new Error('name');   // a number in our list, never text
-  const odd = unsafeText(d, WORDS);                     // and everything written in it has to be the game's own words
+  const odd = checkTown(d, WORDS);                      // and the whole of it has to be a plausible town, written in the game's own words
   if (odd) { console.log(`turned a town away: it has ${odd}`); throw new Error('text'); }
   // the mayor: one of the town's own critters, picked out by its number
   const who = d.critters.find(c => c && Number.isInteger(c.seed) && c.seed === d.mayor), hex = /^#[0-9a-f]{6}$/i;
@@ -137,10 +137,11 @@ async function handle(req, res) {
     if (tooMany(addr)) return send(res, 429, { error: 'That is a lot of sharing. Try again in a while.' });
     const who = await owner(req);
     if (!who) return send(res, 401, { error: 'Please sign in again.' });
+    if (tooMany(`who:${who}`, PER_HOUR_EACH)) return send(res, 429, { error: 'That is a lot of sharing. Try again in a while.' });
     let text, about;
     try { text = (await body(req)).trim(); } catch (e) { return send(res, 413, { error: 'That town is too big to share.' }); }
     try { if (!PACKED.test(text)) throw new Error('not packed'); about = describe(text); }
-    catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : e.message === 'text' ? 'That town has writing in it that the game did not write.' : 'That does not look like a town.' }); }
+    catch (e) { return send(res, 400, { error: e.message === 'name' ? 'That town needs one of the names from the list.' : e.message === 'text' ? 'That town has something in it that the game did not put there.' : 'That does not look like a town.' }); }
     const had = q.mine.get(who), now = Date.now();
     let id = had && had.id;
     if (id) q.update.run(about.name, about.day, about.critters, about.mayor, text, now, who);   // sharing again: same link, newer town
