@@ -118,3 +118,10 @@ body.splash #menu { display: none; }
 #menu-items > #journal-btn { margin-top: 9px; }   /* towns, share and new town sit together; the rest below them */
 #journal { z-index: 5; }   /* over the menu */
 @media (max-width: 900px) { #visiting { top: 58px; left: 16px; transform: none; bottom: auto; } }   /* under the town's name, not over it */
+
+/* The share box: one button that matters, a plain second one, and small print. */
+#dialog .row button.main { background: #ffe66d; }
+#dialog .row button.plain { background: #fff; }
+#dialog .small { margin: 16px 0 0; font-size: 13px; opacity: .6; }
+#dialog button.linkish { border: 0; background: none; padding: 0; font-size: 13px; text-decoration: underline; border-radius: 0; }
+#dialog button.linkish:hover, #dialog button.linkish:focus-visible { background: none; opacity: 1; }

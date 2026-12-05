@@ -137,7 +137,7 @@ function showLink(url, heading, lede) {
   const again = () => showLink(url, heading, lede);
   const $b = openDialog(heading);
   $b.append(el('p', '', lede));
-  const row = el('div', 'row'), $in = el('input'), copy = el('button', '', 'copy link');
+  const row = el('div', 'row'), $in = el('input'), copy = el('button', 'main', 'copy link');
   $in.value = url; $in.readOnly = true; $in.addEventListener('focus', () => $in.select());
   copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(url); } catch (e) { $in.focus(); $in.select(); try { document.execCommand('copy'); } catch (e2) { return; } }
@@ -145,13 +145,14 @@ function showLink(url, heading, lede) {
   });
   row.append($in, copy);
   if (navigator.share) {
-    const send = el('button', '', 'send it…');
+    const send = el('button', 'plain', 'send it…');
     send.addEventListener('click', () => navigator.share({ title: S.name, text: `Come and visit ${S.name} (day ${dayNum()})`, url }).catch(() => {}));
     row.append(send);
   }
   $b.append(row);
   // ...and a way to change your mind
-  const foot = el('div', 'row'), down = el('button', '', 'take it down');
+  // (one quiet line of small print, so the link and its button are the only things asking to be pressed)
+  const foot = el('p', 'small'), down = el('button', 'linkish', 'take it down'), dot = () => document.createTextNode(' · ');
   down.addEventListener('click', async () => {
     try {
       const who = await signIn();
@@ -162,18 +163,17 @@ function showLink(url, heading, lede) {
       openDialog('Taken down').append(el('p', '', `${S.name} is off the towns page, and its link no longer works. Your own town is just as it was.`));
     } catch (e) { log(`Couldn't take it down just now (${e.message}).`); }
   });
-  foot.append(down, el('span', 'meta', 'removes it from the towns page'));
+  down.title = 'Removes it from the towns page'; foot.append(down);
   if (stored()) {   // signed in on this browser: a way to undo that
-    const out = el('button', '', 'sign out');
+    const out = el('button', 'linkish', 'sign out');
     out.addEventListener('click', async () => {
       try { await fetch(`${API}/session`, { method: 'DELETE', headers: { Authorization: `Session ${stored()}` } }); } catch (e) { /* forgotten here either way */ }
-      forget(); out.replaceWith(el('span', 'meta', "signed out: it'll ask again next time you share"));
+      forget(); out.replaceWith(document.createTextNode('signed out'));
     });
-    foot.append(out);
+    foot.append(dot(), out);
   }
-  const links = el('p', 'meta');
-  links.innerHTML = '<a href="privacy.html" target="_blank" rel="noopener">privacy</a> · <a href="terms.html" target="_blank" rel="noopener">terms</a>';
-  $b.append(foot, links);
+  for (const [text, href] of [['privacy', 'privacy.html'], ['terms', 'terms.html']]) { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener'; foot.append(dot(), a); }
+  $b.append(foot);
 }
 async function share() {
   if (!GOOGLE_CLIENT_ID) return log("Sharing isn't switched on yet.");
