@@ -1372,6 +1372,7 @@ hopscotch
 hopv
 hopy
 horn
+host
 hostingradio
 hot
 hour
@@ -1524,6 +1525,7 @@ knows
 ko
 l
 label
+laid
 lamps
 landed
 landing
@@ -2727,6 +2729,7 @@ spots
 spotted
 spotty
 spread
+spreading
 sprigs
 springs
 sprouted

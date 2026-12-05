@@ -75,7 +75,7 @@ export function joinPicnic(c) {
 }
 export const picnicking = {
   id: 'picnicking',
-  weight: () => S.picnic && S.picnic.until - S.clock > 8 ? 3.5 : 0,
+  weight: () => S.picnic && S.picnic.announced && S.picnic.until - S.clock > 8 ? 9 : 0,   // (once the blanket is down)
   start: joinPicnic,
 };
 

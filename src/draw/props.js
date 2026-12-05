@@ -105,7 +105,9 @@ export function drawHammockFront(h) {
 // ---- things that set people talking (events/picnic.js, events/rumour.js, a hat lost in the wind) ----
 /** A checked blanket with a basket and some apples on it. */
 export function drawPicnic(p) {
-  const w = 40, h = 15, cloth = [[-w, -h], [w, -h - 1], [w + 4, h], [-w - 4, h + 1]];
+  const laid = p.laid === undefined ? 1 : p.laid;   // 0..1: how far it's been unrolled (it's laid from the right-hand side, where the host kneels)
+  if (laid <= 0.02) return;
+  const w = 40, h = 15, l = w - 2 * w * laid, cloth = [[l, -h], [w, -h - 1], [w + 4, h], [l - 4 * laid, h + 1]];
   ctx.save(); ctx.translate(p.x, p.y);
   box(cloth, '#fff', p.seed, 0.6);
   ctx.save(); ctx.beginPath(); cloth.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.clip();
@@ -113,6 +115,7 @@ export function drawPicnic(p) {
   for (let i = -5; i < 5; i++) for (let j = -2; j < 2; j++) if ((i + j) % 2 === 0) ctx.fillRect(i * 9, j * 9, 9, 9);
   ctx.restore();
   box(cloth, null, p.seed, 0.6);
+  if (laid < 1) { tube([[l, -h - 1], [l - 3, h + 2]], 6, '#ff9d9d', p.seed + 5, 0.3); ctx.restore(); return; }   // still being unrolled: the roll, and nothing on it yet
   box([[-22, 2], [-6, 2], [-8, -9], [-20, -9]], '#d2a273', p.seed + 1, 0.4, 2.2);                 // basket
   smooth([[-20, -9], [-14, -18], [-8, -9]], false); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
   for (const [x, y] of [[6, 2], [15, -3], [23, 4]]) blob(x, y, 4.2, 4, '#fb6540', p.seed + x, 6, 0.06, 0.2, 1.8);
